@@ -210,8 +210,8 @@ export function MulesPuzzle() {
             </p>
           )}
           <p style={{ margin: 0 }}>
-            Le mulet de chaque carte était un leurre : son poitrail et sa croupe sont ceux des deux vrais mulets, ses pattes repliées sont leurs pattes
-            lancées au galop, et son dos se cache sous la bande. Il fallait tourner les cartes d’un quart de tour, l’une d’un demi-tour par rapport à
+            Le mulet de chaque carte était un leurre : sa tête et ses pattes avant sont celles d’un des vrais mulets, sa croupe et ses pattes arrière
+            celles de l’autre, et son dos se cache sous la bande. Il fallait tourner les cartes d’un quart de tour, l’une d’un demi-tour par rapport à
             l’autre, les coller par leur grand côté, puis poser les cavaliers sur la jonction.
           </p>
           <div className="row">

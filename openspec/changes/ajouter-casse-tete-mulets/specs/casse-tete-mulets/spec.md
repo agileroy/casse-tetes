@@ -3,6 +3,11 @@
 ### Requirement: Cartes du casse-tête
 Le casse-tête SHALL présenter deux cartes de mulets identiques (50 × 100 unités) et une bande de cavaliers (30 × 100), dans une illustration originale. Au départ, les deux cartes sont dans le même sens, l'une sous l'autre, et la bande à côté. Dans ce sens, chaque carte SHALL montrer un mulet entier, tête baissée et pattes repliées comme sur la carte originale (leurre) ; les vrais mulets SHALL n'apparaître qu'une fois les cartes assemblées. Le joueur SHALL pouvoir déplacer chaque pièce et la tourner par quarts de tour (boutons, touches Q et E, double clic ou double tape).
 
+#### Scenario: Un cavalier posé sur une seule carte
+- **GIVEN** une carte de mulet dans son sens de départ
+- **WHEN** le joueur pose la bande des cavaliers en travers, au milieu du dos du mulet
+- **THEN** le cavalier du haut est assis de façon cohérente sur ce mulet, le blanc de la bande ne cache que le vide sous son ventre, et l'autre cavalier pend sous la carte, la tête en bas
+
 #### Scenario: Départ
 - **GIVEN** l'accueil
 - **WHEN** le joueur clique sur « Jouer aux mulets »
