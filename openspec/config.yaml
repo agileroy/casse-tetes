@@ -1,0 +1,25 @@
+schema: spec-driven
+
+# Project context: constraints an agent cannot infer from the code.
+context: |
+  Rédiger tous les artefacts OpenSpec (proposal, design, specs, tasks) en français.
+  Jeu des 5 carrés (puzzle coopératif d'Alex Bavelas) en ligne, pour animer des ateliers à distance.
+  Dépôt public, sans publicité ; interface en français ; outil référencé dans la boîte à outils
+  https://agileroy.github.io/outils/ (dépôt agileroy/agileroy.github.io).
+  Règles du jeu : équipes de 5 joueurs, aucune communication (ni verbale, ni non verbale),
+  interdiction de demander une pièce, de poser une pièce au centre, de faire le carré d'un autre.
+  On peut seulement donner ses pièces. La partie est gagnée quand les 5 joueurs ont chacun un carré
+  parfait de même taille. Personne ne doit savoir que son carré est juste avant la fin de toute l'équipe.
+  L'outil impose ces règles par construction (pas de chat, pas de zone centrale, pas d'action sur
+  les pièces des autres) plutôt que par la discipline des joueurs.
+  Hébergement : site statique sur GitHub Pages (https://agileroy.github.io/jeu-5-carres/), sans serveur.
+  Temps réel : Firebase Realtime Database (offre gratuite Spark). L'auteur a atteint sa limite de projets :
+  le projet limit-wip-vleroy est PARTAGÉ avec wip-limit-game et context-switching-game.
+  Ce jeu écrit uniquement sous la branche fsRooms. Les règles de sécurité de toute la base sont dans
+  wip-limit-game/database.rules.json (section fsRooms), publiées par le workflow de wip-limit-game :
+  toute évolution des règles passe par ce dépôt, sans toucher aux sections rooms et csRooms.
+  Quota Spark partagé : 100 connexions simultanées et 10 Go téléchargés par mois pour les trois jeux.
+  Stack : Vite, React 18, TypeScript, Vitest, comme wip-limit-game. Pièces en SVG.
+  La géométrie (pièces, transformations, validation) est du code pur, sans DOM ni Firebase, testé par Vitest.
+  Authentification anonyme Firebase, pas de compte ; on rejoint une salle par lien ou code et un pseudo.
+  Cibles : ordinateur et tablette (souris et tactile) ; le téléphone n'est pas une cible.
