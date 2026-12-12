@@ -24,8 +24,8 @@ export const SIZE: Record<PieceId, { w: number; h: number }> = {
 /** Position de départ, comme sur la carte imprimée : les deux mulets couchés l'un sous l'autre, les cavaliers à côté. */
 export function initialState(): MuleState {
   return {
-    muleA: { x: 70, y: 42, rot: 90 },
-    muleB: { x: 70, y: 112, rot: 90 },
+    muleA: { x: 70, y: 42, rot: 270 },
+    muleB: { x: 70, y: 112, rot: 270 },
     riders: { x: 185, y: 78, rot: 0 },
   };
 }

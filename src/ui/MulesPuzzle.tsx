@@ -6,7 +6,7 @@ import { Brand } from './common';
 
 const HINTS = [
   'Les cartes se déplacent et tournent : clique sur une carte, puis sur ↻ (ou double-clique dessus).',
-  'Les mulets dessinés sur les cartes ne sont pas ceux sur lesquels les cavaliers vont monter. Regarde leurs pattes et leur ventre de plus près.',
+  'Les mulets dessinés sur les cartes ne sont pas ceux que montent les cavaliers. Tourne une carte d’un quart de tour et regarde ses pattes.',
   'Tourne une carte des mulets d’un demi-tour, puis colle les deux cartes côte à côte, dans leur longueur.',
   'La bande des cavaliers se pose sur la jonction entre les deux cartes.',
 ];
@@ -210,8 +210,9 @@ export function MulesPuzzle() {
             </p>
           )}
           <p style={{ margin: 0 }}>
-            Les mulets des cartes étaient des leurres : leurs pattes sont les corps des vrais mulets, et leur ventre, les vraies pattes. Il fallait tourner
-            les cartes d’un quart de tour, l’une d’un demi-tour par rapport à l’autre, les coller côte à côte, puis cacher la jonction sous la bande des cavaliers.
+            Le mulet de chaque carte était un leurre : son poitrail et sa croupe sont ceux des deux vrais mulets, ses pattes repliées sont leurs pattes
+            lancées au galop, et son dos se cache sous la bande. Il fallait tourner les cartes d’un quart de tour, l’une d’un demi-tour par rapport à
+            l’autre, les coller par leur grand côté, puis poser les cavaliers sur la jonction.
           </p>
           <div className="row">
             <button className="btn accent" type="button" onClick={restart}>

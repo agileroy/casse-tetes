@@ -50,17 +50,19 @@ with sync_playwright() as pw:
     check(page.locator("ol.rules-list li").count() == 1, "un indice affiché")
 
     # Tourner la carte du bas d'un demi-tour (sélection + touche E deux fois)
-    x, y = at(page, 70, 100)
+    x, y = at(page, 70, 92)
     page.mouse.click(x, y)
     page.keyboard.press("e")
     page.keyboard.press("e")
     time.sleep(0.2)
-    drag(page, (70, 100), (71.5, 101))  # lâchée un peu à côté : aimantage
-    # La bande : un quart de tour, puis sur la jonction
+    # Les deux cartes l'une au-dessus de l'autre, par leur grand côté
+    drag(page, (70, 92), (120, 45))
+    drag(page, (40, 42), (91.5, 96))  # lâchée un peu à côté : aimantage
+    # La bande : un quart de tour (double clic), puis sur la jonction
     rx, ry = at(page, 185, 78)
     page.mouse.dblclick(rx, ry)
     time.sleep(0.2)
-    drag(page, (185, 78), (72, 69))
+    drag(page, (205, 78), (141, 71))
     page.get_by_text("Bravo, les deux cavaliers").wait_for(timeout=3000)
     time.sleep(0.8)
     check(True, "victoire : les deux cavaliers sont en selle")
