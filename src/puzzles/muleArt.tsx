@@ -42,7 +42,6 @@ function Mule() {
       <rect x="91" y="23.6" width="4.6" height="4.2" rx="0.8" fill={MULE.dark} />
       {/* corps */}
       <path d="M24 25 C 27 21.5, 36 21, 50 21 C 62 21, 72 20.6, 79 22 C 85 24, 85.6 30, 80.6 32.6 C 72 34, 58 33, 48 33 C 38 33, 29 33.6, 25 30.6 Z" fill={MULE.body} />
-      <path d="M30 31.6 C 42 33.2, 60 33, 74 32 C 66 33.6, 52 33.8, 44 33.6 C 38 33.8, 33 33.2, 30 31.6 Z" fill={MULE.belly} />
       {/* pattes du devant */}
       <path d="M28 28.8 C 21 29.6, 14 30.2, 7.8 30.4 L 7.8 33.6 C 14 33.6, 21 33.4, 28.4 32.6 Z" fill={MULE.body} />
       <rect x="3.6" y="29.8" width="4.6" height="4.2" rx="0.8" fill={MULE.dark} />
@@ -73,9 +72,10 @@ function Mule() {
 function CardDecoy() {
   return (
     <g>
-      <path d="M35.2 17 C 41 16.6, 45.8 18.2, 47.2 22 C 47.8 32, 46.6 44, 46.6 50 C 46.6 56, 47.8 68, 47.2 78 C 45.8 81.8, 41 83.4, 35.2 83 Z" fill={MULE.body} />
-      <rect x="35.2" y="31.2" width="12.4" height="1.6" fill={MULE.mane} />
-      <rect x="35.2" y="67.2" width="12.4" height="1.6" fill={MULE.mane} />
+      {/* garrot (côté tête) et croupe (côté queue) arrondis, raccordés à l'encolure et à la croupe visibles */}
+      <path d="M35.2 21 C 38.6 21.4, 44.6 25, 46.8 31.4 C 47.6 38, 46.4 45, 46.4 50 C 46.4 55, 47.6 62, 46.8 68.4 C 45.6 74.6, 41.4 79.4, 36.4 79.8 L 35.2 79.8 Z" fill={MULE.body} />
+      <rect x="35.2" y="36" width="12.2" height="1.6" fill={MULE.mane} />
+      <rect x="35.2" y="62.4" width="12.2" height="1.6" fill={MULE.mane} />
     </g>
   );
 }
