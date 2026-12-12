@@ -26,5 +26,5 @@ La page https://agileroy.github.io/outils/ SHALL présenter le jeu avec une cart
 
 #### Scenario: Carte dans la boîte à outils
 - **GIVEN** la boîte à outils publiée
-- **WHEN** on cherche « carrés »
-- **THEN** la carte « Jeu des 5 carrés » apparaît et ouvre le jeu dans un nouvel onglet
+- **WHEN** on ouvre la section « En formation »
+- **THEN** la carte « Jeu des 5 carrés » apparaît, et ouvre le jeu dans un nouvel onglet
