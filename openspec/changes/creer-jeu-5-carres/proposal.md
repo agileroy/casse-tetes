@@ -15,7 +15,7 @@ Le jeu des 5 carrés fait vivre la coopération sans communication : chacun doit
 - **Pilotage** : chrono visible, démarrage, pause, fin et nouvelle partie par l'animateur ; vue d'ensemble de toutes les équipes.
 - **Débrief** : temps par équipe, dons donnés et reçus par joueur, moments où un carré était juste puis a été défait.
 - **Kit présentiel** : un PDF téléchargeable avec les règles, le patron des 5 carrés à imprimer et la façon de remplir les enveloppes.
-- **Publication** : site sur GitHub Pages, données dans le projet Firebase partagé `limit-wip-vleroy` (branche `fsRooms`), carte dans la boîte à outils.
+- **Publication** : site sur GitHub Pages, données dans le projet Firebase partagé `limit-wip-vleroy` (branches `fsRooms` et `fsBoards`), carte dans la boîte à outils.
 
 Hors périmètre de cette première version : variantes à 3 ou 4 joueurs, autres jeux de pièces, rejouer la partie en accéléré, comptes, historique des parties, version téléphone.
 
@@ -35,6 +35,6 @@ Hors périmètre de cette première version : variantes à 3 ou 4 joueurs, autre
 ## Impact
 
 - Nouveau dépôt `agileroy/jeu-5-carres`.
-- `agileroy/wip-limit-game` : ajout d'une section `fsRooms` dans `database.rules.json` (les sections `rooms` et `csRooms` restent inchangées).
+- `agileroy/wip-limit-game` : ajout des sections `fsRooms` et `fsBoards` dans `database.rules.json` et de leurs tests (les sections `rooms` et `csRooms` restent inchangées).
 - `agileroy/agileroy.github.io` : nouvelle carte dans `outils/index.html`.
 - Quota Firebase partagé avec deux autres jeux (voir design, Risques).

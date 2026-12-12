@@ -63,6 +63,14 @@ Un joueur SHALL pouvoir donner une de ses pièces en la lâchant sur la zone d'u
 - **WHEN** elle la lâche entre deux zones
 - **THEN** la pièce revient à sa position de départ dans la zone de Julie
 
+### Requirement: Aimantage bord à bord
+Au lâcher d'une pièce dans sa zone, un bord presque parallèle et proche d'un bord d'une autre pièce de la même zone SHALL s'y coller, et les coins proches SHALL s'aligner. L'aimantage MUST NOT faire chevaucher deux pièces, et MUST NOT dépendre de la solution.
+
+#### Scenario: Pièce lâchée presque en place
+- **GIVEN** un triangle posé dans sa zone
+- **WHEN** le joueur lâche un trapèze à 0,6 unité et 4° de la position où leurs bords se touchent
+- **THEN** le trapèze se colle exactement contre le triangle
+
 ### Requirement: Partie en pause
 Quand l'animateur met la partie en pause, aucune pièce MUST NOT pouvoir être déplacée, et la table SHALL afficher « Pause » à tous les membres de l'équipe.
 

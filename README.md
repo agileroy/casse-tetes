@@ -1,5 +1,62 @@
-# Jeu des 5 carrés
+# Jeu des 5 carrés · coopérer sans communiquer
 
-Le puzzle coopératif d'Alex Bavelas, en ligne : 5 joueurs, 15 pièces, aucune communication. On ne peut que donner ses pièces. La partie est gagnée quand chacun a devant lui un carré parfait de même taille.
+Le puzzle coopératif d'Alex Bavelas, en ligne : 5 joueurs, 15 pièces, aucun mot. On ne peut que donner ses pièces. La partie est gagnée quand chacun a devant lui un carré parfait de même taille.
 
-Développement en cours, piloté par OpenSpec : voir `openspec/changes/creer-jeu-5-carres/`.
+Jouer : **https://agileroy.github.io/jeu-5-carres/**
+
+## Animer une session
+
+1. Ouvre le jeu et clique sur « Créer une salle » : tu arrives sur la table animateur.
+2. Partage le lien ou le code de 4 lettres. Chaque participant choisit un pseudo (sans compte).
+3. « Former les équipes » tire des équipes de 5 au hasard. Les participants en plus deviennent observateurs.
+4. « Démarrer la partie » distribue 3 pièces au hasard à chaque joueur, sans jamais un carré complet.
+5. Pendant la partie : pause, reprise, fin, remplacement d'un joueur absent par un observateur, validation à la main.
+6. À la fin : débrief à l'écran (temps, dons par joueur, carrés justes défaits) et questions pour en parler.
+
+L'option « Afficher l'état des carrés » montre à l'animateur seul quelles zones sont justes. Elle est désactivée par défaut, au cas où il partage son écran : personne ne doit savoir que son carré est juste avant la fin de toute l'équipe.
+
+Pour jouer en salle : le kit PDF (règles, patron des 5 carrés de 13 cm, préparation des enveloppes) est téléchargeable depuis l'accueil.
+
+## Règles imposées par l'outil
+
+- Pas de chat, de réaction ni de curseur visible des autres.
+- Chacun voit toute la table de son équipe, mais n'agit que dans sa zone : déplacer, faire pivoter librement, retourner (miroir).
+- Pour donner une pièce, on la lâche sur la zone d'un coéquipier. Le don est définitif : on ne peut ni demander, ni refuser, ni reprendre. Le receveur peut seulement la redonner.
+- Pas de centre de table : une pièce lâchée hors des zones revient à sa place.
+- Aimantage bord à bord : un bord presque collé à un autre s'aligne, sans rien dire de la solution.
+- Les teintes des pièces sont tirées au hasard : elles ne disent rien des carrés.
+
+## Développement
+
+```bash
+npm install
+npm test           # géométrie (pièces, validation, aimantage, tirage) et métriques
+npm run kit        # génère public/kit-5-carres.pdf (fait aussi par npm run build)
+npm run dev        # contre le vrai projet Firebase
+```
+
+Essai local sans Firebase, à plusieurs onglets (chaque onglet est un joueur différent) :
+
+```bash
+npm run fake-server   # faux serveur, qui applique les règles de ../wip-limit-game/database.rules.json
+npm run dev:fake      # dans un autre terminal
+python3 dev/e2e.py    # parcours complet à 7 navigateurs (Playwright)
+```
+
+## Architecture
+
+- `src/geometry/` : les 15 pièces (seule source des formes, pour le jeu et le PDF), transformations, reconnaissance d'un carré, aimantage, tirage. Code pur et testé.
+- `src/game/` : métriques du débrief, disposition de la table, textes partagés avec le PDF.
+- `src/room.ts` : seul module qui parle à Firebase.
+- `src/ui/` : accueil, salle d'attente, table de jeu (SVG), vue animateur, débrief.
+- `scripts/generate-kit.ts` : kit PDF.
+
+## Firebase partagé
+
+Le projet Firebase `limit-wip-vleroy` est partagé avec [Rush en cuisine](https://github.com/agileroy/wip-limit-game) et [Une chose à la fois](https://github.com/agileroy/context-switching-game). Ce jeu n'écrit que sous `fsRooms` (salles) et `fsBoards` (tables). Ses règles de sécurité sont dans les sections du même nom de `wip-limit-game/database.rules.json`, testées et publiées par le workflow de ce dépôt.
+
+Quota de l'offre gratuite, pour les trois jeux réunis : 100 connexions simultanées et 10 Go téléchargés par mois. Une partie de 5 équipes pendant 30 minutes consomme environ 20 Mo.
+
+## Déploiement
+
+Chaque push sur `main` lance `.github/workflows/deploy.yml` : tests, génération du kit, build, puis publication sur GitHub Pages.

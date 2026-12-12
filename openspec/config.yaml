@@ -15,8 +15,8 @@ context: |
   Hébergement : site statique sur GitHub Pages (https://agileroy.github.io/jeu-5-carres/), sans serveur.
   Temps réel : Firebase Realtime Database (offre gratuite Spark). L'auteur a atteint sa limite de projets :
   le projet limit-wip-vleroy est PARTAGÉ avec wip-limit-game et context-switching-game.
-  Ce jeu écrit uniquement sous la branche fsRooms. Les règles de sécurité de toute la base sont dans
-  wip-limit-game/database.rules.json (section fsRooms), publiées par le workflow de wip-limit-game :
+  Ce jeu écrit uniquement sous fsRooms et fsBoards. Les règles de sécurité de toute la base sont dans
+  wip-limit-game/database.rules.json (sections fsRooms et fsBoards, testées dans wip-limit-game/tests/fs-rules.test.ts), publiées par le workflow de wip-limit-game :
   toute évolution des règles passe par ce dépôt, sans toucher aux sections rooms et csRooms.
   Quota Spark partagé : 100 connexions simultanées et 10 Go téléchargés par mois pour les trois jeux.
   Stack : Vite, React 18, TypeScript, Vitest, comme wip-limit-game. Pièces en SVG.

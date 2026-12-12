@@ -1,0 +1,5 @@
+{
+  "database": {
+    "rules": "../wip-limit-game/database.rules.json"
+  }
+}

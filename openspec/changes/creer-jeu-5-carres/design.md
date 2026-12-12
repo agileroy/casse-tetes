@@ -43,7 +43,7 @@ Les quatre petits triangles (1a, 3c, 4a, 4b) sont identiques : c'est voulu, ils 
 
 ### Distribution et teintes
 
-- À chaque partie, les 15 pièces sont mélangées et réparties 3 par joueur. Un tirage est refusé et refait si un joueur reçoit les 3 pièces d'un même carré d'origine, ou 3 pièces qui forment un carré selon le validateur (cas des triangles interchangeables).
+- À chaque partie, les 15 pièces sont mélangées et réparties 3 par joueur. Un tirage est refusé et refait si la main d'un joueur a l'aire d'un carré (144) : c'est une condition nécessaire pour former un carré, donc aucune main de départ ne peut en former un, triangles interchangeables compris.
 - Chaque pièce reçoit au hasard l'une des deux teintes (jaune clair `#F6E27A`, jaune foncé `#C9B037`), avec au moins 6 pièces de chaque teinte. La teinte n'a aucun lien avec les carrés d'origine.
 - Le tirage est fait par le navigateur de l'animateur au démarrage et écrit en une seule mise à jour.
 
@@ -57,11 +57,13 @@ Chaque pièce a `x`, `y` (position de son centre, en unités de grille, dans le 
 
 Pas d'aimantage vers la solution. Aucune aide ne doit donner d'information sur la justesse d'un placement.
 
+**Aimantage bord à bord** (décidé avec l'auteur) : au lâcher, si un bord de la pièce est presque parallèle (8° au plus) et proche (1,2 unité au plus) d'un bord d'une autre pièce de sa zone, avec au moins 0,8 unité de contact, la pièce pivote et glisse pour coller les deux bords, et ses coins s'alignent s'ils sont à moins d'une unité. Un aimantage qui ferait chevaucher deux pièces est écarté. N'importe quels bords s'attirent : cela ne dit rien de la solution (`src/geometry/snap.ts`).
+
 ### Validation d'un carré
 
 Code pur dans `src/geometry/validate.ts`, à partir des polygones transformés des pièces d'une zone :
 1. aire totale des pièces de la zone = 144, à 1 % près (donc exactement le bon nombre de pièces) ;
-2. recouvrements : somme des aires moins aire de l'union (bibliothèque `polygon-clipping`) ≤ 3 % de 144 ;
+2. recouvrements : somme des intersections deux à deux ≤ 3 % de 144. Les intersections sont calculées sur des parties convexes (Sutherland-Hodgman, l'heptagone 1c est découpé en deux) : la bibliothèque `polygon-clipping`, essayée d'abord, échoue sur les bords presque confondus, fréquents ici ;
 3. enveloppe : plus petit rectangle englobant de l'enveloppe convexe (calipers tournants) avec deux côtés de 12 à 3 % près ;
 4. remplissage : aire de l'union ≥ 97 % de l'aire de ce rectangle.
 
@@ -104,6 +106,7 @@ fsRooms/$code
 - `participants/$uid` : soi-même seulement, nom de 1 à 24 caractères.
 - `pieces/$pieceId` : modifiable seulement si `status` vaut `playing` et si `auth.uid` est le joueur assis à la place `owner` actuelle. `owner` ne peut changer que vers une autre place de la même équipe. `shade` est immuable après le tirage.
 - `events` : ajout seulement, par un joueur de l'équipe.
+- Les règles sont testées dans `wip-limit-game/tests/fs-rules.test.ts` avec le simulateur de règles de poker-planning, copié dans `wip-limit-game/tests/`.
 - `finishedAt` : écrit une fois, par un joueur de l'équipe ou l'animateur.
 
 ### Structure du code
@@ -113,10 +116,11 @@ fsRooms/$code
 - `src/firebase.ts`, `src/room.ts` : seuls modules qui parlent à Firebase (copiés de `wip-limit-game`, branche `fsRooms`).
 - `src/ui/` : écrans React (accueil, salle d'attente, table, vue animateur, débrief).
 - `scripts/generate-kit.ts` : génère `public/kit-5-carres.pdf` avec `pdf-lib` à partir de `pieces.ts`.
+- `dev/` : faux serveur Realtime Database (WebSocket) qui applique les vraies règles avec le simulateur de règles de poker-planning, faux modules Firebase branchés par un alias Vite (`npm run dev:fake`), et parcours Playwright à 7 navigateurs. Ni l'émulateur Firebase ni la base réelle ne sont joignables depuis l'environnement de développement.
 
 ### Kit présentiel
 
-PDF A4 : page 1, règles (reprises de la fiche de l'auteur, sans la date) ; pages 2 à 4, les 5 carrés de 14 cm, traits de coupe épais, pièces colorées en deux teintes ; page 5, consignes de préparation (imprimer sur papier épais, ou sur deux couleurs de papier) et de répartition dans 5 enveloppes : 3 pièces chacune, au hasard, sans jamais un carré complet dans une enveloppe ; page 6, questions de débrief. Le PDF est régénéré à chaque build et téléchargeable depuis l'accueil du jeu.
+PDF A4 : page 1, règles (reprises de la fiche de l'auteur, sans la date) ; pages 2 à 4, les 5 carrés de 13 cm (deux par page A4, avec des marges compatibles avec les imprimantes), traits de coupe épais, pièces colorées en deux teintes ; page 5, consignes de préparation (imprimer sur papier épais, ou sur deux couleurs de papier) et de répartition dans 5 enveloppes : 3 pièces chacune, au hasard, sans jamais un carré complet dans une enveloppe ; page 6, questions de débrief. Le PDF est régénéré à chaque build et téléchargeable depuis l'accueil du jeu.
 
 ## Risks / Trade-offs
 
@@ -128,5 +132,4 @@ PDF A4 : page 1, règles (reprises de la fiche de l'auteur, sans la date) ; page
 
 ## Open Questions
 
-- Faut-il un aimantage bord à bord entre pièces d'une même zone (sans lien avec la solution), si l'alignement à la main est trop pénible ? Décision après la session de test.
 - Durée et public à afficher sur la carte de la boîte à outils (proposition : 20 à 40 min, équipes de 5, à distance ou en salle avec le kit).
