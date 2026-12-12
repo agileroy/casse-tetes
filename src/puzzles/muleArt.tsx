@@ -5,7 +5,9 @@
  * - en bas, le même dessin tourné de 180° (symétrie centrale).
  * Les cartes des mulets sont la moitié gauche (x 0 à 50) et la moitié droite de ce dessin, sans les cavaliers :
  * grâce à la symétrie, les deux cartes sont identiques. La bande des cavaliers est la bande centrale
- * (x 38 à 62) du dessin complet : elle cache la jonction des deux cartes.
+ * (x 38 à 62) du dessin complet : elle cache la jonction des deux cartes. Sous la bande, chaque carte porte
+ * un leurre (CardDecoy) : posée de travers, comme au départ, la carte montre alors un mulet entier,
+ * à l'image de la carte de Sam Loyd.
  */
 
 export const COMP = 100;
@@ -16,45 +18,56 @@ export const STRIP_W = 24;
 const MULE = { body: '#9a7350', shade: '#7d5a3c', belly: '#c9a47c', muzzle: '#e6cfae', dark: '#3a2c22', mane: '#4b3627' };
 const RIDER = { hat: '#7c4a1e', skin: '#f2c9a0', shirt: '#2f6f9f', jeans: '#2b3e63', boot: '#5a3214', scarf: '#c2410c', blanket: '#b91c1c' };
 
-/** Un mulet debout, tourné vers la gauche, dans la moitié haute (y 0 à 50). */
+/**
+ * Un mulet debout, tourné vers la gauche, dans la moitié haute (y 0 à 50) : dos plat (y 23), ventre (y 40),
+ * pattes avant (x 21 à 33) et arrière (x 67 à 79) symétriques, sabots qui touchent la ligne du milieu.
+ * Sur une carte (moitié gauche, tournée d'un quart de tour), ces formes composent un autre mulet :
+ * les deux corps deviennent ses pattes, les pattes deviennent son ventre et les sabots, des sangles.
+ */
 function Mule() {
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
       {/* queue */}
-      <path d="M86 27 C 93 30, 94 37, 92 44" stroke={MULE.mane} strokeWidth="1.6" fill="none" />
-      <path d="M92 41 C 95 43, 94 47, 91 48 C 89 46, 89 43, 92 41 Z" fill={MULE.mane} />
-      {/* pattes du fond (plus sombres) */}
-      <path d="M30 37 L29 47.5 L32 47.5 L33 37 Z" fill={MULE.shade} />
-      <path d="M77 37 L79 47.5 L82 47.5 L81 36 Z" fill={MULE.shade} />
-      <rect x="28.6" y="46.6" width="3.8" height="2.2" rx="0.6" fill={MULE.dark} />
-      <rect x="78.6" y="46.6" width="3.8" height="2.2" rx="0.6" fill={MULE.dark} />
+      <path d="M86 27 C 91 26.5, 94.5 28, 96.5 31" stroke={MULE.mane} strokeWidth="1.8" fill="none" />
+      <path d="M95.5 29.5 C 98.5 30.5, 99.4 34, 97.6 36 C 95.6 35, 94.6 32, 95.5 29.5 Z" fill={MULE.mane} />
       {/* corps */}
-      <path
-        d="M24 27 C 30 23, 46 24, 60 24 C 72 24, 80 21, 86 25 C 90 29, 89 37, 84 40 C 76 43, 62 41, 50 41 C 38 41, 30 42, 25 39 C 21 36, 20 30, 24 27 Z"
-        fill={MULE.body}
-      />
-      <path d="M30 39.5 C 40 42.5, 62 42, 76 41 C 66 38, 44 38.5, 30 39.5 Z" fill={MULE.belly} opacity="0.85" />
-      {/* pattes du devant */}
-      <path d="M25 36 L23 47.5 L26.2 47.5 L29 37 Z" fill={MULE.body} />
-      <path d="M82 35 L84.5 47.5 L87.6 47.5 L86.5 34 Z" fill={MULE.body} />
-      <rect x="22.6" y="46.6" width="3.9" height="2.2" rx="0.6" fill={MULE.dark} />
-      <rect x="84.2" y="46.6" width="3.9" height="2.2" rx="0.6" fill={MULE.dark} />
+      <path d="M20 27 C 21 24, 25 23, 30 23 L 72 23 C 80 23, 86 24, 88 29 C 90 34, 87.5 39, 82 40 L 30 40 C 24 40, 20 36.5, 20 31 Z" fill={MULE.body} />
+      <path d="M30 37.6 C 44 39.6, 62 39.6, 76 37.8 L 76 40 L 30 40 Z" fill={MULE.belly} opacity="0.9" />
+      {/* pattes : une paire à l'avant, une à l'arrière, serrées (sur la carte, elles font le ventre de l'autre mulet) */}
+      {[21, 67].map((x) => (
+        <g key={x}>
+          <path d={`M${x} 35 L ${x + 12} 35 L ${x + 12} 47 L ${x} 47 Z`} fill={MULE.body} />
+          <path d={`M${x + 6} 40 L ${x + 6} 47`} stroke={MULE.shade} strokeWidth="0.7" />
+          <rect x={x - 0.2} y="47" width="12.4" height="3" rx="0.6" fill={MULE.dark} />
+          <path d={`M${x + 6} 47 L ${x + 6} 50`} stroke={MULE.shade} strokeWidth="0.6" />
+        </g>
+      ))}
       {/* encolure et tête */}
-      <path d="M27 29 C 24 24, 20 18, 15 14 L 10 17 C 13 22, 16 29, 22 35 Z" fill={MULE.body} />
-      <path d="M15 12 C 11 11, 6 13, 3.5 18 C 2.5 21, 4 23, 6.5 23 C 9 22.5, 12 21, 14 18.5 C 16 16.5, 17 13.5, 15 12 Z" fill={MULE.body} />
-      <path d="M3.5 18.5 C 2.8 21, 4 23.2, 6.5 23 C 8 22.8, 8.6 21, 7.6 19.4 C 6.5 18, 4.6 17.6, 3.5 18.5 Z" fill={MULE.muzzle} />
+      <path d="M21 33 C 19 26, 16.5 20, 13 15 L 18.6 11 C 21.5 16, 25.5 21, 31 24 Z" fill={MULE.body} />
+      <path d="M16 9 C 12 7, 6 9, 3 14 C 2 17, 3.5 19.6, 6.2 19.6 C 9.2 19.2, 13 17.2, 16.5 14.6 C 18.6 12.6, 18.2 10, 16 9 Z" fill={MULE.body} />
+      <path d="M3 14.6 C 2.2 17, 3.6 19.8, 6.2 19.6 C 7.8 19.4, 8.4 17.6, 7.4 16 C 6.4 14.6, 4.4 13.8, 3 14.6 Z" fill={MULE.muzzle} />
       {/* oreilles */}
-      <path d="M14.5 12.5 C 15 8, 16.5 4.5, 18.5 3 C 19 6.5, 17.6 10.5, 16.2 13 Z" fill={MULE.body} />
-      <path d="M12.6 12 C 12 7.6, 12.6 4, 14 2.2 C 15.2 5.6, 15 9.6, 14.2 12.4 Z" fill={MULE.shade} />
-      <path d="M17.2 6.5 C 17.6 5.4, 18 4.6, 18.3 4.2" stroke={MULE.muzzle} strokeWidth="0.6" fill="none" />
+      <path d="M14.4 9.4 C 14.6 5.4, 15.8 2.4, 17.6 0.9 C 18.4 4.2, 17.4 7.4, 16.2 9.9 Z" fill={MULE.body} />
+      <path d="M12.2 9.6 C 11.6 5.6, 12 2.6, 13.4 0.8 C 14.8 3.8, 14.8 7, 14 9.8 Z" fill={MULE.shade} />
       {/* crinière */}
-      <path d="M15.5 12.5 C 19 15, 23 20, 27.5 27" stroke={MULE.mane} strokeWidth="2.2" fill="none" strokeDasharray="1.6 0.8" />
-      {/* œil, naseau, bouche */}
-      <circle cx="10.4" cy="15.6" r="0.75" fill={MULE.dark} />
-      <circle cx="4.6" cy="19.6" r="0.45" fill={MULE.dark} />
-      <path d="M4.2 21.8 C 5 22.3, 6 22.3, 6.8 21.9" stroke={MULE.dark} strokeWidth="0.4" fill="none" />
-      {/* licol */}
-      <path d="M7.5 17.5 C 9.5 19, 11.5 19.6, 13.6 18.6 M 12.6 13 L 11.4 20" stroke={RIDER.scarf} strokeWidth="0.7" fill="none" />
+      <path d="M16.4 10.4 C 20 14.6, 24 19.4, 29.5 23.4" stroke={MULE.mane} strokeWidth="2" fill="none" strokeDasharray="1.4 0.7" />
+      {/* œil, naseau, bouche, licol */}
+      <circle cx="10" cy="12.6" r="0.75" fill={MULE.dark} />
+      <circle cx="4.4" cy="16.3" r="0.45" fill={MULE.dark} />
+      <path d="M4 18.6 C 4.8 19.1, 5.8 19.1, 6.6 18.7" stroke={MULE.dark} strokeWidth="0.4" fill="none" />
+      <path d="M7.6 14.2 C 9.6 15.8, 11.8 16.2, 13.8 15.2 M 12.6 10 L 11.4 16.6" stroke={RIDER.scarf} strokeWidth="0.7" fill="none" />
+    </g>
+  );
+}
+
+/** Sous la bande, la carte se termine autrement : le corps s'affine en sabot (les pattes du mulet de la carte). */
+function CardDecoy() {
+  return (
+    <g>
+      <path d="M37.5 23 C 40 24, 42.5 26, 44.5 27 L 44.5 36 C 42.5 37, 40 39, 37.5 40 Z" fill={MULE.body} />
+      <rect x="44" y="26.6" width="4.6" height="9.8" rx="0.8" fill={MULE.dark} />
+      <path d="M37.5 60 C 40 61, 42.5 63, 44.5 64 L 44.5 73 C 42.5 74, 40 76, 37.5 77 Z" fill={MULE.body} />
+      <rect x="44" y="63.6" width="4.6" height="9.8" rx="0.8" fill={MULE.dark} />
     </g>
   );
 }
@@ -73,8 +86,8 @@ function Rider() {
       <path d="M45 10.5 C 48 9.6, 51.5 9.8, 53 11 L 53.5 21.5 L 44.5 22 C 44 18, 44 14, 45 10.5 Z" fill={RIDER.shirt} />
       <path d="M45.4 10.6 L 49 13 L 52.6 10.8" stroke={RIDER.scarf} strokeWidth="1.4" fill="none" />
       {/* bras tenant les rênes */}
-      <path d="M46 12.5 C 43.5 15, 41.5 17.5, 40 19" stroke={RIDER.shirt} strokeWidth="2.4" fill="none" />
-      <circle cx="39.6" cy="19.4" r="1.1" fill={RIDER.skin} />
+      <path d="M46 12.5 C 43.5 15, 42 18, 41.4 21" stroke={RIDER.shirt} strokeWidth="2.4" fill="none" />
+      <circle cx="41.3" cy="21.6" r="1.1" fill={RIDER.skin} />
       {/* tête et chapeau */}
       <circle cx="48.8" cy="7" r="2.9" fill={RIDER.skin} />
       <path d="M46 7.3 L 45 7.6" stroke={RIDER.skin} strokeWidth="1.2" />
@@ -85,17 +98,11 @@ function Rider() {
   );
 }
 
-/** Les rênes, du cavalier à la tête du mulet (passent sous la bande : seulement sur les cartes). */
-function Reins() {
-  return <path d="M13.6 18.6 C 22 22, 32 21, 39.6 19.4" stroke={MULE.dark} strokeWidth="0.5" fill="none" />;
-}
-
 /** Le dessin complet de la solution. */
 export function Composition({ riders = true }: { riders?: boolean }) {
   const half = (
     <g>
       <Mule />
-      <Reins />
       {riders && <Rider />}
     </g>
   );
@@ -115,8 +122,14 @@ export function MuleCard({ id }: { id: string }) {
         <rect x="0" y="0" width={CARD_W} height={COMP} />
       </clipPath>
       <rect className="mule-card" x="0" y="0" width={CARD_W} height={COMP} rx="2" />
+      <clipPath id={`clip-${id}-visible`}>
+        <rect x="0" y="0" width={STRIP_X0} height={COMP} />
+      </clipPath>
       <g clipPath={`url(#clip-${id})`}>
-        <Composition riders={false} />
+        <g clipPath={`url(#clip-${id}-visible)`}>
+          <Composition riders={false} />
+        </g>
+        <CardDecoy />
       </g>
       <rect className="mule-card-edge" x="0" y="0" width={CARD_W} height={COMP} rx="2" />
     </g>
