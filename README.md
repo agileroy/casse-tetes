@@ -21,6 +21,10 @@ Pour jouer en salle : le kit PDF (règles, patron des 5 carrés de 13 cm, prépa
 
 Le bouton « Tester seul » de l'accueil (adresse `#/test`) ouvre une partie locale où tu joues les 5 places à tour de rôle : boutons « Joueur 1 » à « Joueur 5 » ou touches 1 à 5. Mêmes règles que le vrai jeu, sans Firebase ni salle : rien n'est enregistré. Aides : nouvelle distribution, affichage de l'état des carrés, « Placer la solution » pour voir la victoire et le débrief.
 
+## Casse-tête solo : les mulets de Sam Loyd
+
+À l'adresse `#/mulets` (« Jouer aux mulets » sur l'accueil) : deux cartes de mulets et une bande de deux cavaliers, à placer pour que chaque cavalier soit assis sur un mulet. Illustration originale dessinée pour le jeu. Sans Firebase.
+
 ## Règles imposées par l'outil
 
 - Pas de chat, de réaction ni de curseur visible des autres.
@@ -52,6 +56,7 @@ Mode test, sur le site construit :
 ```bash
 npm run build && npx vite preview
 python3 dev/e2e-test-mode.py
+python3 dev/e2e-mulets.py   # avec npm run dev:fake
 ```
 
 ## Architecture

@@ -121,3 +121,12 @@ table.data td.num, table.data th.num { text-align: right; font-family: var(--mon
 .seat-btn .muted { color: #a8a196; font-weight: 500; }
 .seat-btn.active { background: #fde68a; color: var(--ink); border-color: #fde68a; }
 .seat-btn.active .muted { color: #713f12; }
+
+/* ---------- Casse-tête des mulets ---------- */
+.mule-card { fill: #fbf6ea; }
+.mule-card-edge { fill: none; stroke: #6b5a45; stroke-width: 0.5; }
+.mule-table svg { max-height: calc(100vh - 260px); touch-action: none; }
+.mule-piece { cursor: grab; }
+.mule-selected { fill: none; stroke: #fde68a; stroke-width: 0.9; stroke-dasharray: 2 1.2; pointer-events: none; }
+.overlay.light-panel { background: rgba(29, 27, 24, 0.25); align-items: end; padding-bottom: 24px; }
+.success-card { border-color: var(--green); background: var(--green-soft); }

@@ -6,6 +6,7 @@ import { FacilitatorView } from './ui/Facilitator';
 import { Home } from './ui/Home';
 import { PlayerView } from './ui/Player';
 import { TestMode } from './ui/TestMode';
+import { MulesPuzzle } from './ui/MulesPuzzle';
 
 function useHashRoute(): [string, (h: string) => void] {
   const read = () => window.location.hash.replace(/^#/, '') || '/';
@@ -41,16 +42,18 @@ export function App() {
   const [error, setError] = useState('');
   const [route, go] = useHashRoute();
 
+  // Le mode test et le casse-tête solo fonctionnent sans Firebase
   const testMode = route === '/test';
+  const offline = testMode || route === '/mulets';
   useEffect(() => {
-    if (testMode || uid) return;
+    if (offline || uid) return;
     ensureSignedIn()
       .then((u) => setUid(u.uid))
       .catch(() => setError('Impossible de se connecter au serveur du jeu. Vérifie ta connexion puis recharge la page.'));
-  }, [testMode, uid]);
+  }, [offline, uid]);
 
-  // Le mode test fonctionne sans Firebase
   if (testMode) return <TestMode />;
+  if (route === '/mulets') return <MulesPuzzle />;
   if (error) return <Centered><p className="error">{error}</p></Centered>;
   if (!uid) return <Centered>Ouverture de la salle…</Centered>;
 

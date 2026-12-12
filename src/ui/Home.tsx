@@ -99,6 +99,17 @@ export function Home({ uid, go }: { uid: string; go: (hash: string) => void }) {
               </a>
             </div>
           </section>
+          <section className="card stack">
+            <h2>Casse-tête solo</h2>
+            <p className="muted small" style={{ margin: 0 }}>
+              Les mulets de Sam Loyd (1858) : deux cartes de mulets, une bande de deux cavaliers. Arriveras-tu à mettre chaque cavalier sur un mulet ?
+            </p>
+            <div className="row">
+              <a className="btn soft" href="#/mulets">
+                Jouer aux mulets
+              </a>
+            </div>
+          </section>
           <RulesCard />
         </aside>
       </div>
