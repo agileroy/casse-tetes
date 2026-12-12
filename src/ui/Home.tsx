@@ -88,6 +88,17 @@ export function Home({ uid, go }: { uid: string; go: (hash: string) => void }) {
           </section>
         </div>
         <aside className="side">
+          <section className="card stack">
+            <h2>Essayer seul</h2>
+            <p className="muted small" style={{ margin: 0 }}>
+              Le mode test te fait jouer les 5 places à tour de rôle, dans ton navigateur : pratique pour découvrir les pièces ou préparer une session.
+            </p>
+            <div className="row">
+              <a className="btn soft" href="#/test">
+                Tester seul
+              </a>
+            </div>
+          </section>
           <RulesCard />
         </aside>
       </div>

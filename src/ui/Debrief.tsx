@@ -1,5 +1,5 @@
 import { DEBRIEF_QUESTIONS } from '../game/content';
-import { formatDuration, teamMetrics } from '../game/metrics';
+import { formatDuration, GameEvent, teamMetrics } from '../game/metrics';
 import { Board, Room, teamLabel, useAllBoards } from '../room';
 
 export function seatNames(room: Room, teamId: string): string[] {
@@ -7,16 +7,14 @@ export function seatNames(room: Room, teamId: string): string[] {
   return Array.from({ length: 5 }, (_, s) => room.participants[t?.seats[String(s)] ?? '']?.name ?? `Place ${s + 1}`);
 }
 
-function TeamDebrief({ room, teamId, board }: { room: Room; teamId: string; board: Board | undefined }) {
-  const team = room.teams[teamId];
-  const names = seatNames(room, teamId);
-  const m = teamMetrics(board?.events ?? [], team.doneMs ?? null);
+export function TeamStats({ title, names, events, doneMs, manual }: { title: string; names: string[]; events: GameEvent[]; doneMs: number | null; manual?: boolean }) {
+  const m = teamMetrics(events, doneMs);
   return (
     <section className="card stack">
       <div className="row spread">
-        <h2>{teamLabel(teamId)}</h2>
+        <h2>{title}</h2>
         {m.doneMs !== null ? (
-          <span className="pill ok">Réussi{team.manual ? ' (validé par l’animateur)' : ''}</span>
+          <span className="pill ok">Réussi{manual ? ' (validé par l’animateur)' : ''}</span>
         ) : (
           <span className="pill off">Non terminé</span>
         )}
@@ -70,6 +68,26 @@ function TeamDebrief({ room, teamId, board }: { room: Room; teamId: string; boar
   );
 }
 
+function TeamDebrief({ room, teamId, board }: { room: Room; teamId: string; board: Board | undefined }) {
+  const team = room.teams[teamId];
+  return (
+    <TeamStats title={teamLabel(teamId)} names={seatNames(room, teamId)} events={board?.events ?? []} doneMs={team.doneMs ?? null} manual={team.manual} />
+  );
+}
+
+export function DebriefQuestions() {
+  return (
+    <section className="card stack">
+      <h2>Pour en parler</h2>
+      <ul className="questions">
+        {DEBRIEF_QUESTIONS.map((q) => (
+          <li key={q}>{q}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function Debrief({ room }: { room: Room }) {
   const boards = useAllBoards(room.code);
   const teams = Object.keys(room.teams).sort();
@@ -81,14 +99,7 @@ export function Debrief({ room }: { room: Room }) {
           <TeamDebrief key={t} room={room} teamId={t} board={boards[t]} />
         ))}
       </div>
-      <section className="card stack">
-        <h2>Pour en parler</h2>
-        <ul className="questions">
-          {DEBRIEF_QUESTIONS.map((q) => (
-            <li key={q}>{q}</li>
-          ))}
-        </ul>
-      </section>
+      <DebriefQuestions />
     </div>
   );
 }

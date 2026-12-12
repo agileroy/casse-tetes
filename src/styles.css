@@ -114,3 +114,10 @@ table.data th, table.data td { text-align: left; padding: 6px 8px; border-bottom
 table.data td.num, table.data th.num { text-align: right; font-family: var(--mono); }
 .questions { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
 .questions li { background: var(--surface-2); border-radius: 12px; padding: 16px; line-height: 1.45; }
+
+/* ---------- Mode test ---------- */
+.test-banner { background: #fef3c7; border: 1px dashed var(--accent); color: #713f12; border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.seat-btn { border: 1px solid #4a453e; background: transparent; color: var(--ground); border-radius: 10px; padding: 8px 12px; font-weight: 600; cursor: pointer; min-height: 40px; }
+.seat-btn .muted { color: #a8a196; font-weight: 500; }
+.seat-btn.active { background: #fde68a; color: var(--ink); border-color: #fde68a; }
+.seat-btn.active .muted { color: #713f12; }

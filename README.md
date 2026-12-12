@@ -17,6 +17,10 @@ L'option « Afficher l'état des carrés » montre à l'animateur seul quelles z
 
 Pour jouer en salle : le kit PDF (règles, patron des 5 carrés de 13 cm, préparation des enveloppes) est téléchargeable depuis l'accueil.
 
+## Tester seul
+
+Le bouton « Tester seul » de l'accueil (adresse `#/test`) ouvre une partie locale où tu joues les 5 places à tour de rôle : boutons « Joueur 1 » à « Joueur 5 » ou touches 1 à 5. Mêmes règles que le vrai jeu, sans Firebase ni salle : rien n'est enregistré. Aides : nouvelle distribution, affichage de l'état des carrés, « Placer la solution » pour voir la victoire et le débrief.
+
 ## Règles imposées par l'outil
 
 - Pas de chat, de réaction ni de curseur visible des autres.
@@ -41,6 +45,13 @@ Essai local sans Firebase, à plusieurs onglets (chaque onglet est un joueur dif
 npm run fake-server   # faux serveur, qui applique les règles de ../wip-limit-game/database.rules.json
 npm run dev:fake      # dans un autre terminal
 python3 dev/e2e.py    # parcours complet à 7 navigateurs (Playwright)
+```
+
+Mode test, sur le site construit :
+
+```bash
+npm run build && npx vite preview
+python3 dev/e2e-test-mode.py
 ```
 
 ## Architecture

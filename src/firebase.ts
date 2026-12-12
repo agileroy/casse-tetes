@@ -31,6 +31,7 @@ export function ensureSignedIn(): Promise<User> {
     const stop = onAuthStateChanged(auth, (user) => {
       if (user) {
         stop();
+        watchServerOffset();
         resolve(user);
       }
     });
@@ -43,9 +44,15 @@ export function ensureSignedIn(): Promise<User> {
 
 /** Décalage entre l'horloge locale et celle du serveur Firebase. */
 let serverOffset = 0;
-onValue(ref(db, '.info/serverTimeOffset'), (snap) => {
-  serverOffset = Number(snap.val()) || 0;
-});
+let offsetWatched = false;
+/** Démarré à la connexion seulement : le mode test n'ouvre ainsi aucune connexion à la base. */
+function watchServerOffset() {
+  if (offsetWatched) return;
+  offsetWatched = true;
+  onValue(ref(db, '.info/serverTimeOffset'), (snap) => {
+    serverOffset = Number(snap.val()) || 0;
+  });
+}
 export function serverNow(): number {
   return Date.now() + serverOffset;
 }
