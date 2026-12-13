@@ -12,7 +12,7 @@ context: |
   parfait de même taille. Personne ne doit savoir que son carré est juste avant la fin de toute l'équipe.
   L'outil impose ces règles par construction (pas de chat, pas de zone centrale, pas d'action sur
   les pièces des autres) plutôt que par la discipline des joueurs.
-  Hébergement : site statique sur GitHub Pages (https://agileroy.github.io/jeu-5-carres/), sans serveur.
+  Hébergement : site statique sur GitHub Pages (https://agileroy.github.io/casse-tetes/), sans serveur.
   Temps réel : Firebase Realtime Database (offre gratuite Spark). L'auteur a atteint sa limite de projets :
   le projet limit-wip-vleroy est PARTAGÉ avec wip-limit-game et context-switching-game.
   Ce jeu écrit uniquement sous fsRooms et fsBoards. Les règles de sécurité de toute la base sont dans

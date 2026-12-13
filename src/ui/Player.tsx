@@ -21,6 +21,7 @@ import { elapsed } from '../game/metrics';
 import { Brand, KIT_URL, RulesCard } from './common';
 import { Debrief, seatNames } from './Debrief';
 import { Table } from './Table';
+import { Confetti, SoundToggle, useCelebration } from './celebrate';
 
 const NAME_KEY = 'fs-name';
 
@@ -110,6 +111,7 @@ function GameScreen({ room, uid, teamId, seat }: { room: Room; uid: string; team
   const absent = names.map((_, s) => room.participants[team.seats[String(s)]]?.online === false);
   const done = team.doneMs !== undefined;
   const interactive = seat !== null && room.status === 'playing' && !done;
+  const celebrating = useCelebration(done);
   void uid;
   return (
     <main className="page" style={{ gap: 14 }}>
@@ -117,6 +119,7 @@ function GameScreen({ room, uid, teamId, seat }: { room: Room; uid: string; team
         <strong>{teamLabel(teamId)}</strong>
         <span className="muted topbar-hint">{seat === null ? 'Observateur' : 'Aucun mot · on ne peut que donner'}</span>
         <span className="timer" aria-label="Temps écoulé">{formatDuration(elapsed(room.clock, now))}</span>
+        <SoundToggle />
       </header>
       <div style={{ position: 'relative' }}>
         {board ? (
@@ -132,9 +135,10 @@ function GameScreen({ room, uid, teamId, seat }: { room: Room; uid: string; team
         ) : (
           <p className="muted">Chargement de la table…</p>
         )}
+        {celebrating && <Confetti />}
         {done && (
           <div className="overlay">
-            <div className="stack" style={{ alignItems: 'center' }}>
+            <div className="stack celebrate-pop" style={{ alignItems: 'center' }}>
               <h2>Bravo, les 5 carrés sont complets&nbsp;!</h2>
               <p style={{ fontSize: 20, margin: 0 }}>
                 Temps de l’équipe : <strong className="mono">{formatDuration(team.doneMs!)}</strong>

@@ -3,6 +3,7 @@ import { formatDuration } from '../game/metrics';
 import { MuleCard, RiderStrip } from '../puzzles/muleArt';
 import { AREA, initialState, isSolved, MuleState, norm, PieceId, SIZE, snap, solvedState } from '../puzzles/mules';
 import { Brand } from './common';
+import { Confetti, SoundToggle, useCelebration } from './celebrate';
 
 const HINTS = [
   'Les cartes se déplacent et tournent : clique sur une carte, puis sur ↻ (ou double-clique dessus).',
@@ -35,6 +36,8 @@ export function MulesPuzzle() {
   /** Double clic ou double tape : géré à la main, car la capture du pointeur détourne l'événement dblclick. */
   const lastTap = useRef<{ id: PieceId; t: number } | null>(null);
   const solved = solvedAt !== null;
+  /** Pas de fête quand on a demandé la solution. */
+  const celebrating = useCelebration(solved && !showedSolution);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 500);
@@ -47,12 +50,6 @@ export function MulesPuzzle() {
     setSelected(null);
   }, [state, solved]);
 
-  // Une fois résolu, la table se remet à l'endroit : les deux mulets debout, les cavaliers en selle
-  useEffect(() => {
-    if (solvedAt === null) return;
-    const id = window.setTimeout(() => setState(solvedState()), 500);
-    return () => window.clearTimeout(id);
-  }, [solvedAt]);
 
   const toSvg = (e: { clientX: number; clientY: number }) => {
     const svg = svgRef.current!;
@@ -147,15 +144,16 @@ export function MulesPuzzle() {
     const p = state[id];
     const { w, h } = SIZE[id];
     return (
-      <g
-        key={id}
-        data-piece={id}
-        className={`mule-piece${selected === id ? ' selected' : ''}`}
-        transform={`translate(${p.x} ${p.y}) rotate(${p.rot}) translate(${-w / 2} ${-h / 2})`}
-        onPointerDown={(e) => down(e, id)}
-      >
-        {id === 'riders' ? <RiderStrip /> : <MuleCard id={id} />}
-        {selected === id && <rect className="mule-selected" x={-0.8} y={-0.8} width={w + 1.6} height={h + 1.6} rx={2.6} />}
+      <g key={id} className="mule-piece-shadow">
+        <g
+          data-piece={id}
+          className={`mule-piece${selected === id ? ' selected' : ''}`}
+          transform={`translate(${p.x} ${p.y}) rotate(${p.rot}) translate(${-w / 2} ${-h / 2})`}
+          onPointerDown={(e) => down(e, id)}
+        >
+          {id === 'riders' ? <RiderStrip /> : <MuleCard id={id} />}
+          {selected === id && <rect className="mule-selected" x={-0.8} y={-0.8} width={w + 1.6} height={h + 1.6} rx={2.6} />}
+        </g>
       </g>
     );
   };
@@ -182,8 +180,10 @@ export function MulesPuzzle() {
           </span>
         </div>
         <span className="timer">{formatDuration((solvedAt ?? now) - startedAt)}</span>
+        <SoundToggle />
       </header>
       <div style={{ position: 'relative' }}>
+        {celebrating && <Confetti />}
         <div className="table-wrap mule-table">
           <svg
             ref={svgRef}
@@ -201,7 +201,7 @@ export function MulesPuzzle() {
         </div>
       </div>
       {solved && (
-        <section className="card stack success-card" role="status">
+        <section className="card stack success-card celebrate-pop" role="status">
           <h2>{showedSolution ? 'Voici la solution' : 'Bravo, les deux cavaliers sont en selle\u00a0!'}</h2>
           {!showedSolution && (
             <p style={{ margin: 0 }}>

@@ -4,7 +4,7 @@ Après une première partie, l'auteur trouve le jeu terne. Sur téléphone, l'é
 
 ## What Changes
 
-- **Accueil commun « Casse-têtes · seul ou en équipe »** à l'adresse `#/`, avec deux sous-sections : le jeu des 5 carrés (`#/carres`, l'ancien accueil) et les mulets de Sam Loyd (`#/mulets`). Le nom technique du dépôt et l'adresse du site ne changent pas.
+- **Accueil commun « Casse-têtes · seul ou en équipe »** à l'adresse `#/`, avec deux sous-sections : le jeu des 5 carrés (`#/carres`, l'ancien accueil) et les mulets de Sam Loyd (`#/mulets`). Le dépôt est renommé `casse-tetes` ; le site passe à https://agileroy.github.io/casse-tetes/ (pas de redirection : l'ancienne adresse n'avait pas été diffusée).
 - **Thème « Atelier papier »** sur tout le site : table en kraft, cartes et zones en papier crème à bord pointillé, pièces en carton épais avec un trait d'encre et une ombre de papier, titres manuscrits (Kalam), texte en Nunito, boutons « autocollant ».
 - **Écran de jeu réorganisé**, choisi selon la largeur disponible :
   - téléphone et tablette (moins de 820 px de large), **disposition « bande »** : quatre vignettes pour les coéquipiers en haut (on y lâche une pièce pour la donner), puis sa propre zone sur toute la largeur, deux fois plus grande qu'avant ;

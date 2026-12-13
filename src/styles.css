@@ -178,7 +178,37 @@ table.data td.num, table.data th.num { text-align: right; font-family: var(--mon
 .mule-card { fill: #fffaf0; }
 .mule-card-edge { fill: none; stroke: var(--ink); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
 .mule-table svg { max-height: calc(100vh - 260px); touch-action: none; }
-.mule-piece { cursor: grab; filter: drop-shadow(1px 2px 0 rgba(43, 33, 23, 0.3)); }
+.mule-piece { cursor: grab; }
+.mule-piece-shadow { filter: drop-shadow(1px 2px 0 rgba(43, 33, 23, 0.3)); }
 .mule-selected { fill: none; stroke: var(--accent); stroke-width: 2.5px; vector-effect: non-scaling-stroke; stroke-dasharray: 6 4; pointer-events: none; }
 .overlay.light-panel { background: rgba(43, 33, 23, 0.2); align-items: end; padding-bottom: 24px; }
 .success-card { border-color: var(--green); background: var(--green-soft); }
+
+/* ---------- Victoire ---------- */
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 50; }
+.confetto { position: absolute; top: -20px; display: block; border: 1px solid rgba(43, 33, 23, 0.35); animation-name: confetto-fall; animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1); animation-fill-mode: both; }
+.confetto.shape-2 { clip-path: polygon(50% 0, 100% 100%, 0 100%); border: 0; }
+@keyframes confetto-fall {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(var(--drift), 115vh) rotate(var(--spin)); opacity: 0; }
+}
+.celebrate-pop { animation: stamp 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes stamp {
+  0% { transform: scale(1.6) rotate(-10deg); opacity: 0; }
+  60% { transform: scale(0.95) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-1deg); }
+}
+.success-card.celebrate-pop { animation-name: stamp-card; }
+@keyframes stamp-card {
+  0% { transform: translateY(16px) scale(0.92); opacity: 0; }
+  70% { transform: translateY(-3px) scale(1.02); opacity: 1; }
+  100% { transform: none; }
+}
+.sound-toggle { background: transparent; border: 0; color: inherit; cursor: pointer; padding: 4px; display: grid; place-items: center; border-radius: 8px; opacity: 0.85; }
+.sound-toggle:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
+.sound-toggle[aria-pressed='false'] { opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .celebrate-pop, .success-card.celebrate-pop { animation: none; }
+}

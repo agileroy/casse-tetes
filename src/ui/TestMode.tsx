@@ -6,6 +6,7 @@ import { isZoneSquare } from '../geometry/validate';
 import { formatDuration, GameEvent } from '../game/metrics';
 import { DebriefQuestions, TeamStats } from './Debrief';
 import { Table } from './Table';
+import { Confetti, SoundToggle, useCelebration } from './celebrate';
 
 const NAMES = Array.from({ length: SEATS }, (_, s) => `Joueur ${s + 1}`);
 
@@ -73,6 +74,7 @@ export function TestMode() {
   }, []);
 
   const done = doneMs !== null;
+  const celebrating = useCelebration(done);
 
   const onMove = (id: string, fields: Partial<PieceState>) =>
     setPieces((p) => (p[id]?.owner === seat && !done ? { ...p, [id]: { ...p[id], ...fields } } : p));
@@ -120,6 +122,7 @@ export function TestMode() {
           ))}
         </div>
         <span className="timer" aria-label="Temps écoulé">{formatDuration(doneMs ?? now - startedAt)}</span>
+        <SoundToggle />
       </header>
 
       {debrief ? (
@@ -139,9 +142,10 @@ export function TestMode() {
         <>
           <div style={{ position: 'relative' }}>
             <Table key={seat} pieces={pieces} perspective={seat} names={NAMES} interactive={!done} statusOk={statusOk} onMove={onMove} onGive={onGive} />
+            {celebrating && <Confetti />}
             {done && (
               <div className="overlay">
-                <div className="stack" style={{ alignItems: 'center' }}>
+                <div className="stack celebrate-pop" style={{ alignItems: 'center' }}>
                   <h2>Bravo, les 5 carrés sont complets&nbsp;!</h2>
                   <p style={{ fontSize: 20, margin: 0 }}>
                     Temps : <strong className="mono">{formatDuration(doneMs!)}</strong>

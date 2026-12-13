@@ -4,7 +4,7 @@ import time
 
 from playwright.sync_api import sync_playwright
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:5173/jeu-5-carres/"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:5173/"
 failures = 0
 
 

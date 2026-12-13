@@ -15,3 +15,9 @@
 ## 4. Publication
 
 - [x] 4.1 Boîte à outils : la carte unique devient « Casse-têtes · seul ou en équipe » et ouvre l'accueil commun. Vérification : rendu de la page, compteurs inchangés.
+
+## 5. Retours après la refonte
+
+- [x] 5.1 Renommer le dépôt en `casse-tetes` (adresse https://agileroy.github.io/casse-tetes/, sans redirection) et mettre à jour les liens : `vite.config.ts`, README, kit PDF, config OpenSpec, parcours de test, `wip-limit-game`, boîte à outils. Vérification : site publié à la nouvelle adresse.
+- [x] 5.2 Mulets : les cartes ne sont plus déplacées après la réussite (bug reproduit : remise « à l'endroit » au centre) ; ombre des cartes calculée hors rotation. Vérification : capture avant et après la réussite, `dev/e2e-mulets.py` vert.
+- [x] 5.3 Fête de fin (`src/ui/celebrate.tsx`) : confettis de papier, air de victoire synthétisé, bouton son mémorisé, respect de « réduire les animations ». Vérification : 70 confettis puis plus aucun après 4 s, choix du son mémorisé, aucune erreur ; parcours `dev/e2e.py` et `dev/e2e-mulets.py` verts.

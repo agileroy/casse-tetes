@@ -1,13 +1,13 @@
 """Parcours du mode test, sur le site construit (npm run build && npx vite preview).
 
-python3 dev/e2e-test-mode.py [http://localhost:4173/jeu-5-carres/]
+python3 dev/e2e-test-mode.py [http://localhost:4173/]
 """
 import sys
 import time
 
 from playwright.sync_api import sync_playwright
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/jeu-5-carres/"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/"
 WIDTH = int(sys.argv[2]) if len(sys.argv) > 2 else 1400
 failures = 0
 

@@ -111,7 +111,7 @@ async function main() {
     'Ne jamais dire à quelqu’un que son carré est juste : la partie se termine quand les 5 carrés sont faits.',
     'Noter ce qu’il voit pour le débrief : qui donne, qui garde, qui a fini tôt et attend.',
   ].forEach((r) => w.para(r, { bullet: true }));
-  w.para('Version en ligne et kit à jour : https://agileroy.github.io/jeu-5-carres/', { size: 10, color: MUTED });
+  w.para('Version en ligne et kit à jour : https://agileroy.github.io/casse-tetes/', { size: 10, color: MUTED });
 
   // Pages 2 à 4 : patron, 2 carrés par page
   const x = (A4.w - SQ) / 2;

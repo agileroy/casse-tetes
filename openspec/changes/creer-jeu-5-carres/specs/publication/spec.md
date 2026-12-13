@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Publication automatique
-Chaque push sur `main` SHALL lancer les tests puis publier le site sur https://agileroy.github.io/jeu-5-carres/. La publication MUST être bloquée si un test échoue.
+Chaque push sur `main` SHALL lancer les tests puis publier le site sur https://agileroy.github.io/casse-tetes/. La publication MUST être bloquée si un test échoue.
 
 #### Scenario: Test en échec
 - **GIVEN** un test de validation en échec
