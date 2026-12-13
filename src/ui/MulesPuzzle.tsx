@@ -1,7 +1,7 @@
 import { PointerEvent as RPointerEvent, useEffect, useRef, useState } from 'react';
 import { formatDuration } from '../game/metrics';
 import { MuleCard, RiderStrip } from '../puzzles/muleArt';
-import { AREA, initialState, isSolved, MuleState, norm, PieceId, SIZE, snap, solvedState } from '../puzzles/mules';
+import { AREA, initialState, isSolved, MuleState, norm, PieceId, SIZE, snap, snapAngle, solvedState } from '../puzzles/mules';
 import { Brand } from './common';
 import { Confetti, SoundToggle, useCelebration } from './celebrate';
 
@@ -15,10 +15,14 @@ const HINTS = [
 interface Drag {
   id: PieceId;
   pointerId: number;
+  /** move : déplacer la carte ; rotate : la faire pivoter à la main avec la poignée. */
+  mode: 'move' | 'rotate';
   dx: number;
   dy: number;
   moved: boolean;
 }
+
+const angleOf = (dx: number, dy: number) => (Math.atan2(dy, dx) * 180) / Math.PI;
 
 /** Casse-tête des mulets, pour un joueur. */
 export function MulesPuzzle() {
@@ -75,12 +79,12 @@ export function MulesPuzzle() {
     if (id !== 'riders') setOrder((o) => [...o.filter((x) => x !== id), id]);
   }
 
-  function down(e: RPointerEvent, id: PieceId) {
+  function down(e: RPointerEvent, id: PieceId, mode: 'move' | 'rotate' = 'move') {
     if (solved) return;
     e.stopPropagation();
     svgRef.current?.setPointerCapture(e.pointerId);
     const p = toSvg(e);
-    drag.current = { id, pointerId: e.pointerId, dx: state[id].x - p.x, dy: state[id].y - p.y, moved: false };
+    drag.current = { id, pointerId: e.pointerId, mode, dx: state[id].x - p.x, dy: state[id].y - p.y, moved: false };
     setSelected(id);
     bringToFront(id);
   }
@@ -89,6 +93,17 @@ export function MulesPuzzle() {
     const d = drag.current;
     if (!d || d.pointerId !== e.pointerId) return;
     const p = toSvg(e);
+    if (d.mode === 'rotate') {
+      d.moved = true;
+      setState((s) => {
+        const c = s[d.id];
+        // La poignée est au-dessus de la carte : l'angle du pointeur autour du centre, plus un quart de tour
+        let rot = angleOf(p.x - c.x, p.y - c.y) + 90;
+        if (e.shiftKey) rot = Math.round(rot / 15) * 15;
+        return { ...s, [d.id]: { ...c, rot: norm(rot) } };
+      });
+      return;
+    }
     if (!d.moved && Math.hypot(p.x + d.dx - state[d.id].x, p.y + d.dy - state[d.id].y) < 0.8) return;
     d.moved = true;
     setState((s) => ({ ...s, [d.id]: { ...s[d.id], x: clamp(p.x + d.dx, AREA.w), y: clamp(p.y + d.dy, AREA.h) } }));
@@ -107,7 +122,10 @@ export function MulesPuzzle() {
       return;
     }
     lastTap.current = null;
-    setState((s) => ({ ...s, [d.id]: snap(s, d.id) }));
+    setState((s) => {
+      const next = d.mode === 'rotate' ? { ...s, [d.id]: { ...s[d.id], rot: snapAngle(s[d.id].rot) } } : s;
+      return { ...next, [d.id]: snap(next, d.id) };
+    });
     setMoves((m) => m + 1);
   }
 
@@ -153,6 +171,14 @@ export function MulesPuzzle() {
         >
           {id === 'riders' ? <RiderStrip /> : <MuleCard id={id} />}
           {selected === id && <rect className="mule-selected" x={-0.8} y={-0.8} width={w + 1.6} height={h + 1.6} rx={2.6} />}
+          {selected === id && !solved && (
+            <g>
+              <line className="mule-handle-line" x1={w / 2} y1={-0.8} x2={w / 2} y2={-7} />
+              <circle className="mule-handle" data-handle={id} cx={w / 2} cy={-9.5} r={3.2} onPointerDown={(e) => down(e, id, 'rotate')}>
+                <title>Faire pivoter à la main</title>
+              </circle>
+            </g>
+          )}
         </g>
       </g>
     );
@@ -230,8 +256,9 @@ export function MulesPuzzle() {
             ↻ 90°
           </button>
           <span className="muted">
-            Glisse une carte pour la déplacer. Pour la tourner : sélectionne-la puis ↺ ↻ (touches <span className="kbd">Q</span>{' '}
-            <span className="kbd">E</span>), ou double-clique dessus.
+            Glisse une carte pour la déplacer. Pour la tourner : fais tourner la poignée ronde au-dessus de la carte sélectionnée (près d’un angle
+            droit, la carte s’aligne), ou ↺ ↻ par quart de tour (touches <span className="kbd">Q</span> <span className="kbd">E</span>), ou
+            double-clique dessus.
           </span>
         </div>
         <div className="row">

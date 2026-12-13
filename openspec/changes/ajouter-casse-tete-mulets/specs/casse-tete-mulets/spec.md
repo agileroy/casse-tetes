@@ -1,7 +1,12 @@
 ## ADDED Requirements
 
 ### Requirement: Cartes du casse-tête
-Le casse-tête SHALL présenter deux cartes de mulets identiques (50 × 100 unités) et une bande de cavaliers (30 × 100), dans une illustration originale. Au départ, les deux cartes sont dans le même sens, l'une sous l'autre, et la bande à côté. Dans ce sens, chaque carte SHALL montrer un mulet entier, tête baissée et pattes repliées comme sur la carte originale (leurre) ; les vrais mulets SHALL n'apparaître qu'une fois les cartes assemblées. Le joueur SHALL pouvoir déplacer chaque pièce et la tourner par quarts de tour (boutons, touches Q et E, double clic ou double tape).
+Le casse-tête SHALL présenter deux cartes de mulets identiques (50 × 100 unités) et une bande de cavaliers (30 × 100), dans une illustration originale. Au départ, les deux cartes sont dans le même sens, l'une sous l'autre, et la bande à côté. Dans ce sens, chaque carte SHALL montrer un mulet entier, tête baissée et pattes repliées comme sur la carte originale (leurre) ; les vrais mulets SHALL n'apparaître qu'une fois les cartes assemblées. Le joueur SHALL pouvoir déplacer chaque pièce, la tourner par quarts de tour (boutons, touches Q et E, double clic ou double tape) et la faire pivoter librement à la main avec une poignée au-dessus de la pièce sélectionnée ; lâchée à moins de 8° d'un angle droit, la pièce s'y aligne.
+
+#### Scenario: Rotation à la main
+- **GIVEN** une carte sélectionnée
+- **WHEN** le joueur fait tourner sa poignée de 176° et la lâche
+- **THEN** la carte est tournée d'un demi-tour exact
 
 #### Scenario: Un cavalier posé sur une seule carte
 - **GIVEN** une carte de mulet dans son sens de départ
@@ -14,7 +19,7 @@ Le casse-tête SHALL présenter deux cartes de mulets identiques (50 × 100 unit
 - **THEN** les trois cartes s'affichent, le chrono et le compteur de coups à zéro
 
 ### Requirement: Solution
-Le casse-tête SHALL être résolu quand une carte de mulet est tournée d'un demi-tour par rapport à l'autre, collée à elle par son grand côté, et que la bande des cavaliers, dans le même axe, couvre leur jonction, à 3 unités près, quelle que soit l'orientation de l'ensemble. Les deux cartes dans le même sens MUST NOT être acceptées. Une fois résolu, le message de victoire SHALL afficher le temps, les coups et les indices utilisés, et la table SHALL se remettre à l'endroit.
+Le casse-tête SHALL être résolu quand une carte de mulet est tournée d'un demi-tour par rapport à l'autre, collée à elle par son grand côté, et que la bande des cavaliers, dans le même axe, couvre leur jonction, à 3 unités et 4° près, quelle que soit l'orientation de l'ensemble. Les deux cartes dans le même sens MUST NOT être acceptées. Une fois résolu, le message de victoire SHALL afficher le temps, les coups et les indices utilisés, et la table SHALL se remettre à l'endroit.
 
 #### Scenario: Cartes dans le même sens
 - **GIVEN** les deux cartes collées dans le même sens et la bande sur la jonction

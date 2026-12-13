@@ -7,7 +7,7 @@ export interface MulePiece {
   /** Centre de la pièce dans l'aire de jeu. */
   x: number;
   y: number;
-  /** Rotation en degrés, par pas de 90°. */
+  /** Rotation en degrés : quarts de tour aux boutons, ou libre à la main avec la poignée. */
   rot: number;
 }
 
@@ -30,7 +30,27 @@ export function initialState(): MuleState {
   };
 }
 
-export const norm = (deg: number) => ((Math.round(deg) % 360) + 360) % 360;
+/** Angle ramené dans [0, 360[, arrondi au dixième de degré. */
+export const norm = (deg: number) => ((Math.round(deg * 10) / 10) % 360 + 360) % 360;
+
+/** Écart entre deux angles, entre 0 et 180°. */
+export function angleGap(a: number, b: number): number {
+  const d = Math.abs(norm(a) - norm(b));
+  return d > 180 ? 360 - d : d;
+}
+
+/** Tolérance d'angle pour reconnaître la solution et pour l'aimantage. */
+export const ANGLE_TOLERANCE = 4;
+/** Lâchée à moins de ce nombre de degrés d'un angle droit, une carte tournée à la main s'y aligne. */
+export const ANGLE_MAGNET = 8;
+
+/** Aimantage d'angle : colle la rotation à l'angle droit le plus proche s'il est assez près. */
+export function snapAngle(rot: number, magnet = ANGLE_MAGNET): number {
+  const right = Math.round(rot / 90) * 90;
+  return Math.abs(rot - right) <= magnet ? norm(right) : norm(rot);
+}
+
+const sameAxis = (a: number, b: number, tol = ANGLE_TOLERANCE) => Math.min(angleGap(a, b), angleGap(a, b + 180)) <= tol;
 
 function offset(p: MulePiece, dx: number, dy: number) {
   const r = (p.rot * Math.PI) / 180;
@@ -60,8 +80,8 @@ export function isSolved(s: MuleState): boolean {
     [s.muleB, s.muleA],
   ]) {
     const t = targetsFrom(left);
-    const cardOk = norm(right.rot) === t.otherCard.rot && near(right, t.otherCard);
-    const ridersOk = norm(s.riders.rot - left.rot) % 180 === 0 && near(s.riders, t.riders);
+    const cardOk = angleGap(right.rot, t.otherCard.rot) <= ANGLE_TOLERANCE && near(right, t.otherCard);
+    const ridersOk = sameAxis(s.riders.rot, left.rot) && near(s.riders, t.riders);
     if (cardOk && ridersOk) return true;
   }
   return false;
@@ -76,13 +96,13 @@ export function snap(s: MuleState, id: PieceId, distance = 6): MulePiece {
       for (const side of [1, -1]) {
         // La bande va sur le bord long d'une carte, d'un côté ou de l'autre
         const o = offset(c, (side * CARD_W) / 2, 0);
-        if (norm(p.rot - c.rot) % 180 === 0) candidates.push({ ...o, rot: p.rot });
+        if (sameAxis(p.rot, c.rot)) candidates.push({ ...o, rot: angleGap(p.rot, c.rot) <= 90 ? c.rot : norm(c.rot + 180) });
       }
     }
   } else {
     const other = id === 'muleA' ? s.muleB : s.muleA;
-    if (norm(p.rot) === norm(other.rot + 180)) {
-      for (const side of [1, -1]) candidates.push({ ...offset(other, side * CARD_W, 0), rot: p.rot });
+    if (angleGap(p.rot, other.rot + 180) <= ANGLE_TOLERANCE) {
+      for (const side of [1, -1]) candidates.push({ ...offset(other, side * CARD_W, 0), rot: norm(other.rot + 180) });
     }
   }
   const best = candidates

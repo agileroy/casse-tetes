@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initialState, isSolved, MuleState, snap, solvedState, targetsFrom } from './mules';
+import { initialState, isSolved, MuleState, snap, snapAngle, solvedState, targetsFrom } from './mules';
 
 const turn = (s: MuleState, deg: number, cx = 120, cy = 80): MuleState => {
   const r = (deg * Math.PI) / 180;
@@ -56,5 +56,22 @@ describe('casse-tête des mulets', () => {
     const s = solvedState();
     const dropped = { ...s, muleB: { ...s.muleB, rot: s.muleA.rot, x: s.muleB.x + 2 } };
     expect(snap(dropped, 'muleB')).toEqual(dropped.muleB);
+  });
+
+  it('accepte une rotation à la main presque droite, et aligne la carte à l’aimantage', () => {
+    const s = solvedState();
+    expect(isSolved({ ...s, muleB: { ...s.muleB, rot: s.muleB.rot + 3 } })).toBe(true);
+    expect(isSolved({ ...s, muleB: { ...s.muleB, rot: s.muleB.rot + 12 } })).toBe(false);
+    const t = targetsFrom(s.muleA).otherCard;
+    const snapped = snap({ ...s, muleB: { x: t.x + 3, y: t.y, rot: t.rot - 2.5 } }, 'muleB');
+    expect(snapped.rot).toBeCloseTo(t.rot);
+    expect(snapped.x).toBeCloseTo(t.x);
+  });
+
+  it('aligne un angle proche d’un angle droit, laisse les autres', () => {
+    expect(snapAngle(86.5)).toBe(90);
+    expect(snapAngle(-5)).toBe(0);
+    expect(snapAngle(357)).toBe(0);
+    expect(snapAngle(45)).toBe(45);
   });
 });

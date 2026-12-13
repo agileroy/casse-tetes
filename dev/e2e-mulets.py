@@ -52,9 +52,22 @@ with sync_playwright() as pw:
     # Tourner la carte du bas d'un demi-tour (sélection + touche E deux fois)
     x, y = at(page, 70, 92)
     page.mouse.click(x, y)
-    page.keyboard.press("e")
-    page.keyboard.press("e")
     time.sleep(0.2)
+    # Demi-tour à la main : la poignée tourne autour du centre de la carte, lâchée à 4° du demi-tour
+    import math
+    hb = page.locator('circle[data-handle="muleB"]').bounding_box()
+    hx, hy = hb["x"] + hb["width"] / 2, hb["y"] + hb["height"] / 2
+    radius = math.hypot(hx - x, hy - y)
+    a0 = math.atan2(hy - y, hx - x)
+    page.mouse.move(hx, hy)
+    page.mouse.down()
+    for i in range(1, 25):
+        a = a0 + math.radians(176) * i / 24
+        page.mouse.move(x + radius * math.cos(a), y + radius * math.sin(a))
+    page.mouse.up()
+    time.sleep(0.2)
+    rot = page.evaluate("""() => document.querySelector('[data-piece="muleB"]').getAttribute('transform')""")
+    check("rotate(90)" in rot, f"rotation à la main, alignée sur l’angle droit ({rot})")
     # Les deux cartes l'une au-dessus de l'autre, par leur grand côté
     drag(page, (70, 92), (120, 45))
     drag(page, (40, 42), (91.5, 96))  # lâchée un peu à côté : aimantage
