@@ -6,6 +6,7 @@ import { isZoneSquare } from '../geometry/validate';
 import { formatDuration, GameEvent } from '../game/metrics';
 import { DebriefQuestions, TeamStats } from './Debrief';
 import { Table } from './Table';
+import { RulesStrip } from './common';
 import { Confetti, SoundToggle, useCelebration } from './celebrate';
 
 const NAMES = Array.from({ length: SEATS }, (_, s) => `Joueur ${s + 1}`);
@@ -124,6 +125,7 @@ export function TestMode() {
         <span className="timer" aria-label="Temps écoulé">{formatDuration(doneMs ?? now - startedAt)}</span>
         <SoundToggle />
       </header>
+      <RulesStrip />
 
       {debrief ? (
         <div className="stack" style={{ gap: 20 }}>

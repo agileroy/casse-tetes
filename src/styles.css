@@ -123,8 +123,6 @@ h3 { font-size: 21px; }
 .table-wrap.layout-band svg { max-height: calc(100vh - 140px); }
 .table-wrap.compact { border-radius: 14px; padding: 4px; }
 .table-top { fill: #d9bb8f; stroke: var(--kraft-dark); stroke-width: 0.7; }
-.table-hole { fill: #b8925f; stroke: #6b5134; stroke-width: 0.5; stroke-dasharray: 1.4 1; }
-.hole-label { fill: #3b2e1e; font-family: var(--display); font-size: 3.4px; font-weight: 700; }
 .zone { fill: var(--paper-zone); stroke: var(--kraft-dark); stroke-width: 1.4px; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
 .zone.mine { fill: #f7ecd3; stroke: var(--ink); stroke-width: 2px; stroke-dasharray: none; }
 .zone.target { fill: #f8dcc6; stroke: var(--accent); stroke-width: 3px; stroke-dasharray: 7 4; }
@@ -215,3 +213,10 @@ table.data td.num, table.data th.num { text-align: right; font-family: var(--mon
 .mule-handle { fill: var(--surface); stroke: var(--accent); stroke-width: 2px; vector-effect: non-scaling-stroke; cursor: grab; }
 .mule-handle-line { stroke: var(--accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-dasharray: 3 3; pointer-events: none; }
 .mule-table svg { overflow: visible; }
+
+/* Rappel des règles sur l'écran de jeu */
+.rules-strip { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.rules-strip li { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1.5px dashed var(--kraft-dark); border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.rules-strip li.ok { border-style: solid; border-color: var(--green); color: var(--green); background: var(--green-soft); }
+.rules-strip svg { flex: none; }
+@media (max-width: 480px) { .rules-strip li { font-size: 12px; padding: 2px 9px; } }

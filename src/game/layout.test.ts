@@ -25,15 +25,6 @@ describe('dispositions de la table', () => {
     });
   }
 
-  it('l’anneau garde le trou central hors des zones', () => {
-    const { hole, zones } = LAYOUTS.ring;
-    for (const z of zones) {
-      const r = zoneRect(z);
-      const hx = { x: hole!.cx - hole!.rx, y: hole!.cy - hole!.ry, w: 2 * hole!.rx, h: 2 * hole!.ry };
-      expect(overlap(r, hx)).toBe(false);
-    }
-  });
-
   it('sa propre zone est la plus grande', () => {
     for (const l of [LAYOUTS.band, LAYOUTS.ring]) expect(l.zones[0].s).toBeGreaterThan(Math.max(...l.zones.slice(1).map((z) => z.s)));
   });

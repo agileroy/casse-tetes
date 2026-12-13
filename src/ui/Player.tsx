@@ -18,7 +18,7 @@ import {
   whereIs,
 } from '../room';
 import { elapsed } from '../game/metrics';
-import { Brand, KIT_URL, RulesCard } from './common';
+import { Brand, KIT_URL, RulesCard, RulesStrip } from './common';
 import { Debrief, seatNames } from './Debrief';
 import { Table } from './Table';
 import { Confetti, SoundToggle, useCelebration } from './celebrate';
@@ -121,6 +121,7 @@ function GameScreen({ room, uid, teamId, seat }: { room: Room; uid: string; team
         <span className="timer" aria-label="Temps écoulé">{formatDuration(elapsed(room.clock, now))}</span>
         <SoundToggle />
       </header>
+      <RulesStrip />
       <div style={{ position: 'relative' }}>
         {board ? (
           <Table

@@ -8,7 +8,7 @@ Après une première partie, l'auteur trouve le jeu terne. Sur téléphone, l'é
 - **Thème « Atelier papier »** sur tout le site : table en kraft, cartes et zones en papier crème à bord pointillé, pièces en carton épais avec un trait d'encre et une ombre de papier, titres manuscrits (Kalam), texte en Nunito, boutons « autocollant ».
 - **Écran de jeu réorganisé**, choisi selon la largeur disponible :
   - téléphone et tablette (moins de 820 px de large), **disposition « bande »** : quatre vignettes pour les coéquipiers en haut (on y lâche une pièce pour la donner), puis sa propre zone sur toute la largeur, deux fois plus grande qu'avant ;
-  - ordinateur, **disposition « anneau »** : une table ovale, sa zone en bas, les quatre coéquipiers autour, et un trou au centre marqué « rien au centre » ;
+  - ordinateur, **disposition « anneau »** : une table ovale, sa zone en bas, les quatre coéquipiers autour, et le centre laissé vide ;
   - l'animateur voit chaque équipe en anneau, avec cinq zones de même taille.
 - Barre d'outils compacte (↺, ↻, Retourner, « ? » pour l'aide) ; ligne de titre sur une seule ligne ; en mode test, le choix du joueur devient une rangée de pastilles 1 à 5.
 - Boîte à outils : une seule carte, renommée « Casse-têtes · seul ou en équipe », qui présente les deux jeux et ouvre l'accueil commun.

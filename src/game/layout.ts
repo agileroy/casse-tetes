@@ -21,9 +21,8 @@ export interface Layout {
   zones: ZoneBox[];
   /** Taille du texte des pseudos, en unités de la vue. */
   label: number;
-  /** Table ovale et trou central (anneau). */
+  /** Table ovale (anneau). */
   table?: { cx: number; cy: number; rx: number; ry: number };
-  hole?: { cx: number; cy: number; rx: number; ry: number };
 }
 
 /** Largeur (px) en dessous de laquelle on passe en disposition bande. */
@@ -43,13 +42,12 @@ const BAND: Layout = {
   ],
 };
 
-/** Ordinateur : table ovale, sa zone en bas, les coéquipiers autour, trou au centre. */
+/** Ordinateur : table ovale, sa zone en bas, les coéquipiers autour, le centre vide. */
 const RING: Layout = {
   name: 'ring',
   view: { x: 0, y: 0, w: 200, h: 132 },
   label: 3.4,
   table: { cx: 100, cy: 67, rx: 99, ry: 64 },
-  hole: { cx: 100, cy: 58, rx: 15, ry: 10 },
   zones: [
     { cx: 100, cy: 105, s: 1.5 },
     { cx: 31, cy: 70, s: 0.85 },

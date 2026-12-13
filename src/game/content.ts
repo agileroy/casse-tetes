@@ -17,6 +17,14 @@ export const RULES = {
   ],
 };
 
+/** Rappel court des règles, affiché sur l'écran de jeu. */
+export const RULES_SHORT: { text: string; allowed?: boolean }[] = [
+  { text: 'Aucun mot, aucun geste' },
+  { text: 'Ne rien demander' },
+  { text: 'Ne pas faire le carré d’un autre' },
+  { text: 'On peut seulement donner ses pièces', allowed: true },
+];
+
 export const DEBRIEF_QUESTIONS = [
   'Qu’avez-vous ressenti quand vous aviez fini votre carré et que les autres non ?',
   'Qui a donné une pièce spontanément ? Qu’est-ce qui vous a poussé à donner, ou à garder ?',

@@ -9,11 +9,11 @@ Quand la table dispose de moins de 820 px de large, l'écran de jeu SHALL affich
 - **THEN** la pièce appartient à Marc et apparaît dans sa vignette
 
 ### Requirement: Disposition anneau sur ordinateur
-À partir de 820 px de large, l'écran de jeu SHALL afficher une table ovale : la zone du joueur en bas, plus grande, les quatre coéquipiers autour dans l'ordre des places, et un trou au centre marqué « rien au centre ». Une pièce lâchée dans le trou ou hors des zones SHALL revenir à sa place. La vue animateur SHALL utiliser l'anneau avec cinq zones de même taille.
+À partir de 820 px de large, l'écran de jeu SHALL afficher une table ovale : la zone du joueur en bas, plus grande, les quatre coéquipiers autour dans l'ordre des places, et le centre de la table vide. Une pièce lâchée au centre ou hors des zones SHALL revenir à sa place. La vue animateur SHALL utiliser l'anneau avec cinq zones de même taille.
 
 #### Scenario: Lâcher au centre
 - **GIVEN** la disposition anneau
-- **WHEN** un joueur lâche une pièce dans le trou central
+- **WHEN** un joueur lâche une pièce au centre de la table
 - **THEN** la pièce revient à sa position de départ
 
 ### Requirement: Commandes compactes
@@ -23,3 +23,11 @@ La ligne de titre SHALL tenir sur une ligne (équipe, rôle, chrono). Les comman
 - **GIVEN** le mode test sur un écran de 390 px de large
 - **WHEN** la page s'affiche
 - **THEN** la ligne de titre et les pastilles tiennent en haut de l'écran, et la table est visible sans défiler
+
+### Requirement: Rappel des règles
+L'écran de jeu (partie et mode test) SHALL rappeler les règles sous la ligne de titre, en pastilles courtes : aucun mot ni geste, ne rien demander, ne pas faire le carré d'un autre, et — marqué comme permis — on peut seulement donner ses pièces. Sur téléphone, la table SHALL rester visible sans défiler.
+
+#### Scenario: Règles visibles en jouant
+- **GIVEN** un joueur sur l'écran de jeu
+- **WHEN** la partie est en cours
+- **THEN** les quatre rappels de règles sont visibles au-dessus de la table

@@ -304,14 +304,6 @@ export function Table({ pieces, perspective, names, absent, interactive, compact
             </filter>
           </defs>
           {L.table && <ellipse className="table-top" cx={L.table.cx} cy={L.table.cy} rx={L.table.rx} ry={L.table.ry} />}
-          {L.hole && (
-            <g>
-              <ellipse className="table-hole" cx={L.hole.cx} cy={L.hole.cy} rx={L.hole.rx} ry={L.hole.ry} />
-              <text className="hole-label" x={L.hole.cx} y={L.hole.cy + 1} textAnchor="middle">
-                rien au centre
-              </text>
-            </g>
-          )}
           {L.zones.map((z, k) => {
             const seat = seatAt(perspective, k);
             const r = zoneRect(z);
