@@ -268,9 +268,13 @@ export function MulesPuzzle() {
           <button className="btn soft small" type="button" onClick={restart}>
             Recommencer
           </button>
-          <button className="btn ghost small" type="button" onClick={showSolution} disabled={solved}>
-            Voir la solution
-          </button>
+{hints >= HINTS.length ? (
+            <button className="btn ghost small" type="button" onClick={showSolution} disabled={solved}>
+              Voir la solution
+            </button>
+          ) : (
+            <span className="small muted">La solution se débloque après les {HINTS.length} indices.</span>
+          )}
         </div>
         {hints > 0 && (
           <ol className="rules-list small">

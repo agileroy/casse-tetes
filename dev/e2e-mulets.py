@@ -84,6 +84,9 @@ with sync_playwright() as pw:
     page.get_by_role("button", name="Recommencer").first.click()
     time.sleep(0.2)
     check(page.locator(".success-card").count() == 0, "recommencer remet les cartes au départ")
+    check(page.get_by_role("button", name="Voir la solution").count() == 0, "pas de solution avant les indices")
+    for _ in range(4):
+        page.get_by_role("button", name="indice").click()
     page.get_by_role("button", name="Voir la solution").click()
     page.get_by_text("Voici la solution").wait_for(timeout=3000)
     check(True, "voir la solution")

@@ -32,7 +32,7 @@ Le casse-tête SHALL être résolu quand une carte de mulet est tournée d'un de
 - **THEN** le message « Bravo, les deux cavaliers sont en selle ! » s'affiche, et chaque cavalier est sur un mulet
 
 ### Requirement: Aides
-Une pièce lâchée à moins de 6 unités de sa place par rapport à une autre pièce SHALL s'y coller, sans rien indiquer d'autre. « Un indice » SHALL afficher des indices de plus en plus précis (4 au plus). « Voir la solution » SHALL poser les cartes à leur place. « Recommencer » SHALL remettre la position de départ.
+Une pièce lâchée à moins de 6 unités de sa place par rapport à une autre pièce SHALL s'y coller, sans rien indiquer d'autre. « Un indice » SHALL afficher des indices de plus en plus précis (4 au plus). « Voir la solution » SHALL n'être proposé qu'une fois les 4 indices affichés, et SHALL alors poser les cartes à leur place. « Recommencer » SHALL remettre la position de départ.
 
 #### Scenario: Indice
 - **GIVEN** le casse-tête en cours

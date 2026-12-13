@@ -8,3 +8,4 @@
 - [x] 1.4 Refonte de l'illustration à la demande de l'auteur : chaque carte de départ montre un mulet entier (leurre), comme l'original. Vérification : rendu des cartes au départ et de la solution relu à l'écran, `dev/e2e-mulets.py` vert.
 - [x] 1.7 Garrot et croupe du mulet de la carte arrondis et raccordés à l'encolure et à la croupe ; reflet clair du ventre retiré (il dessinait des traits sur la carte). Vérification : rendu relu, tests et `dev/e2e-mulets.py` verts.
 - [x] 1.8 Rotation à la main : poignée au-dessus de la pièce sélectionnée, aimantage aux angles droits (8°), solution reconnue à 4° près. Vérification : 10 tests de logique et `dev/e2e-mulets.py` (demi-tour à la poignée lâché à 176°) verts.
+- [x] 1.9 « Voir la solution » seulement après les 4 indices (un message l'indique avant). Vérification : `dev/e2e-mulets.py` (pas de bouton avant, solution après 4 indices) vert.
