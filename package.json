@@ -16,6 +16,9 @@
     "dev:fake": "VITE_FAKE=1 vite"
   },
   "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/kalam": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
     "firebase": "^11.10.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

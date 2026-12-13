@@ -163,9 +163,9 @@ export function MulesPuzzle() {
   return (
     <main className="page" style={{ gap: 16 }}>
       <div className="row spread">
-        <Brand subtitle="Casse-tête pour un joueur" />
+        <Brand subtitle="Les mulets de Sam Loyd" />
         <a className="btn ghost small" href="#/">
-          Retour à l’accueil
+          Tous les casse-têtes
         </a>
       </div>
       <section className="stack" style={{ gap: 6 }}>

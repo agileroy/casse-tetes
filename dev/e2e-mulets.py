@@ -36,7 +36,7 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("request", lambda r: firebase.append(r.url) if ("firebase" in r.url and "localhost" not in r.url) or "googleapis.com/identitytoolkit" in r.url else None)
     page.goto(BASE + "#/")
-    page.get_by_role("link", name="Jouer aux mulets").click()
+    page.get_by_role("link", name="Les mulets de Sam Loyd").click()
     page.locator(".mule-table svg").wait_for()
     page.screenshot(path="/tmp/mulets-1.png")
     check(page.locator("[data-piece]").count() == 3, "3 cartes sur la table")

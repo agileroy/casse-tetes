@@ -113,11 +113,9 @@ function GameScreen({ room, uid, teamId, seat }: { room: Room; uid: string; team
   void uid;
   return (
     <main className="page" style={{ gap: 14 }}>
-      <header className="topbar">
-        <div className="row">
-          <strong>{teamLabel(teamId)}</strong>
-          <span className="muted">{seat === null ? 'Observateur : tu regardes sans jouer' : 'Aucune communication, on ne peut que donner'}</span>
-        </div>
+      <header className="topbar compact-bar">
+        <strong>{teamLabel(teamId)}</strong>
+        <span className="muted topbar-hint">{seat === null ? 'Observateur' : 'Aucun mot · on ne peut que donner'}</span>
         <span className="timer" aria-label="Temps écoulé">{formatDuration(elapsed(room.clock, now))}</span>
       </header>
       <div style={{ position: 'relative' }}>
@@ -161,7 +159,7 @@ function Waiting({ room, uid }: { room: Room; uid: string }) {
   const others = Object.entries(room.participants).filter(([u]) => u !== uid);
   return (
     <main className="page">
-      <Brand subtitle={`Salle ${room.code}`} />
+      <Brand subtitle={`Le jeu des 5 carrés · salle ${room.code}`} />
       <div className="layout">
         <div className="main">
           <section className="card stack">
@@ -215,7 +213,7 @@ export function PlayerView({ room, uid }: { room: Room; uid: string }) {
   if (room.status === 'finished')
     return (
       <main className="page">
-        <Brand subtitle={`Salle ${room.code}`} />
+        <Brand subtitle={`Le jeu des 5 carrés · salle ${room.code}`} />
         <Debrief room={room} />
       </main>
     );

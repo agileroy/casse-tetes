@@ -1,8 +1,14 @@
-# Jeu des 5 carrés · coopérer sans communiquer
+# Casse-têtes, seul ou en équipe
+
+Deux casse-têtes dans le navigateur : le jeu des 5 carrés (en équipe, `#/carres`) et les mulets de Sam Loyd (seul, `#/mulets`), réunis sur un accueil commun (`#/`). Thème « Atelier papier ».
+
+## Le jeu des 5 carrés
 
 Le puzzle coopératif d'Alex Bavelas, en ligne : 5 joueurs, 15 pièces, aucun mot. On ne peut que donner ses pièces. La partie est gagnée quand chacun a devant lui un carré parfait de même taille.
 
-Jouer : **https://agileroy.github.io/jeu-5-carres/**
+Jouer : **https://agileroy.github.io/jeu-5-carres/** (le nom du dépôt est historique)
+
+L'écran de jeu s'adapte à la largeur : sur téléphone et tablette, les quatre coéquipiers en vignettes en haut et sa zone en grand ; sur ordinateur, une table ovale avec un trou au centre (« rien au centre »).
 
 ## Animer une session
 

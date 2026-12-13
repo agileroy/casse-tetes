@@ -4,7 +4,6 @@ import { PIECE_DEFS, PIECES, SIDE } from '../geometry/pieces';
 import type { Pieces, PieceState } from '../geometry/types';
 import { isZoneSquare } from '../geometry/validate';
 import { formatDuration, GameEvent } from '../game/metrics';
-import { Brand } from './common';
 import { DebriefQuestions, TeamStats } from './Debrief';
 import { Table } from './Table';
 
@@ -100,27 +99,23 @@ export function TestMode() {
 
   return (
     <main className="page" style={{ gap: 14 }}>
-      <div className="row spread">
-        <Brand subtitle="Mode test : tu joues les 5 places" />
-        <a className="btn ghost small" href="#/">
-          Quitter le mode test
+      <header className="topbar compact-bar">
+        <a className="topbar-home" href="#/carres" aria-label="Quitter le mode test">
+          ←
         </a>
-      </div>
-      <div className="test-banner" role="status">
-        <strong>Mode test</strong> · rien n’est enregistré. Change de joueur avec les boutons ou les touches <span className="kbd">1</span> à{' '}
-        <span className="kbd">5</span>.
-      </div>
-      <header className="topbar">
-        <div className="row" role="group" aria-label="Joueur affiché">
+        <span className="pill test-pill">Mode test</span>
+        <div className="seat-pills" role="group" aria-label="Joueur affiché (touches 1 à 5)">
           {NAMES.map((n, s) => (
             <button
               key={s}
               type="button"
-              className={`seat-btn${s === seat ? ' active' : ''}`}
+              className={`seat-pill${s === seat ? ' active' : ''}`}
               aria-pressed={s === seat}
+              aria-label={`${n}, ${counts[s]} pièces`}
+              title={`${n} · ${counts[s]} pièces`}
               onClick={() => setSeat(s)}
             >
-              {n} <span className="muted">· {counts[s]}</span>
+              {s + 1}
             </button>
           ))}
         </div>
@@ -163,7 +158,7 @@ export function TestMode() {
               </div>
             )}
           </div>
-          <section className="card row spread">
+          <section className="card row spread test-tools">
             <div className="row">
               <button className="btn soft small" type="button" onClick={restart}>
                 Nouvelle distribution

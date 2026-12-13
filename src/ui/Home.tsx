@@ -36,12 +36,16 @@ export function Home({ uid, go }: { uid: string; go: (hash: string) => void }) {
 
   return (
     <main className="page">
-      <Brand subtitle="Coopérer sans communiquer" />
+      <div className="row spread">
+        <Brand subtitle="Le jeu des 5 carrés" />
+        <a className="btn ghost small" href="#/">
+          Tous les casse-têtes
+        </a>
+      </div>
       <section className="hero stack">
+        <p className="kicker">Le jeu des 5 carrés · en équipe</p>
         <h1>
-          Cinq joueurs, quinze pièces,
-          <br />
-          aucun mot.
+          Cinq joueurs, quinze pièces, aucun mot.
         </h1>
         <p>
           Chacun doit reconstituer un carré. Personne ne peut parler, demander ni prendre : on peut seulement donner. Un jeu court pour voir le
@@ -96,17 +100,6 @@ export function Home({ uid, go }: { uid: string; go: (hash: string) => void }) {
             <div className="row">
               <a className="btn soft" href="#/test">
                 Tester seul
-              </a>
-            </div>
-          </section>
-          <section className="card stack">
-            <h2>Casse-tête solo</h2>
-            <p className="muted small" style={{ margin: 0 }}>
-              Les mulets de Sam Loyd (1858) : deux cartes de mulets, une bande de deux cavaliers. Arriveras-tu à mettre chaque cavalier sur un mulet ?
-            </p>
-            <div className="row">
-              <a className="btn soft" href="#/mulets">
-                Jouer aux mulets
               </a>
             </div>
           </section>

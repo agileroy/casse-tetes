@@ -41,29 +41,34 @@ def admin(page, op, path, value=None):
     return page.evaluate("m => window.__fake.call(m)", msg)
 
 
-def zone_to_client(page, x, y):
-    """Point (x, y) de sa propre zone → coordonnées écran."""
+def zone_to_client(page, x, y, k=0):
+    """Point (x, y) d'une zone (k = 0 : sa propre zone) → coordonnées écran."""
     return page.evaluate(
-        """([x, y]) => {
+        """([x, y, k]) => {
           const svg = document.querySelector('.table-wrap svg');
+          const r = svg.querySelector(`rect[data-k="${k}"]`);
+          const s = r.width.baseVal.value / 54;
           const pt = svg.createSVGPoint();
-          pt.x = 35 + x; pt.y = 54 + y;
+          pt.x = r.x.baseVal.value + x * s; pt.y = r.y.baseVal.value + y * s;
           const p = pt.matrixTransform(svg.getScreenCTM());
           return [p.x, p.y];
         }""",
-        [x, y],
+        [x, y, k],
     )
 
 
-def svg_to_client(page, x, y):
+def center_client(page):
+    """Centre de la table (le trou de l'anneau, ou le vide entre les vignettes et sa zone)."""
     return page.evaluate(
-        """([x, y]) => {
+        """() => {
           const svg = document.querySelector('.table-wrap svg');
-          const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+          const h = svg.querySelector('ellipse.table-hole');
+          const pt = svg.createSVGPoint();
+          if (h) { pt.x = h.cx.baseVal.value; pt.y = h.cy.baseVal.value; }
+          else { const r = svg.querySelector('rect[data-k="0"]'); pt.x = r.x.baseVal.value + 2; pt.y = r.y.baseVal.value - 5; }
           const p = pt.matrixTransform(svg.getScreenCTM());
           return [p.x, p.y];
-        }""",
-        [x, y],
+        }"""
     )
 
 
@@ -82,7 +87,7 @@ with sync_playwright() as pw:
     anim = ctx.new_page()
     errors = []
     anim.on("pageerror", lambda e: errors.append(str(e)))
-    anim.goto(BASE + "?uid=anim#/")
+    anim.goto(BASE + "?uid=anim#/carres")
     anim.get_by_role("button", name="Créer une salle").click()
     anim.wait_for_url("**#/a/*")
     code = anim.url.split("#/a/")[1]
@@ -161,7 +166,7 @@ with sync_playwright() as pw:
 
     # Don : glisser la pièce sur la zone de gauche (place 1 vue depuis la place 0)
     sx, sy = zone_to_client(p0, turned["x"], turned["y"])
-    gx, gy = svg_to_client(p0, 2 + 16, 46 + 9)
+    gx, gy = zone_to_client(p0, 27, 15, k=1)
     p0.mouse.move(sx, sy)
     p0.mouse.down()
     p0.mouse.move(gx, gy, steps=12)
@@ -178,7 +183,7 @@ with sync_playwright() as pw:
     pid2 = hands[0][1]
     st2 = admin(anim, "admin-get", f"fsBoards/{code}/t0/pieces/{pid2}")["value"]
     sx, sy = zone_to_client(p0, st2["x"], st2["y"])
-    vx, vy = svg_to_client(p0, 62, 40)  # centre vide de la table
+    vx, vy = center_client(p0)  # centre vide de la table
     p0.mouse.move(sx, sy)
     p0.mouse.down()
     p0.mouse.move(vx, vy, steps=8)

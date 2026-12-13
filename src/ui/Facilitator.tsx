@@ -239,7 +239,7 @@ export function FacilitatorView({ room, uid }: { room: Room; uid: string }) {
   }
   return (
     <main className="page">
-      <Brand subtitle="Coopérer sans communiquer" />
+      <Brand subtitle="Le jeu des 5 carrés · animateur" />
       <Header room={room} />
       {room.status === 'lobby' && <Lobby room={room} />}
       {(room.status === 'playing' || room.status === 'paused') && <Running room={room} />}

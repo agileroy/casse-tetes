@@ -7,6 +7,7 @@ import { Home } from './ui/Home';
 import { PlayerView } from './ui/Player';
 import { TestMode } from './ui/TestMode';
 import { MulesPuzzle } from './ui/MulesPuzzle';
+import { Hub } from './ui/Hub';
 
 function useHashRoute(): [string, (h: string) => void] {
   const read = () => window.location.hash.replace(/^#/, '') || '/';
@@ -27,7 +28,7 @@ function RoomRoute({ code, uid, facilitator, go }: { code: string; uid: string; 
       <Centered>
         <p>Cette salle n’existe pas ou plus.</p>
         <div>
-          <button className="btn" type="button" onClick={() => go('/')}>
+          <button className="btn" type="button" onClick={() => go('/carres')}>
             Retour à l’accueil
           </button>
         </div>
@@ -44,7 +45,7 @@ export function App() {
 
   // Le mode test et le casse-tête solo fonctionnent sans Firebase
   const testMode = route === '/test';
-  const offline = testMode || route === '/mulets';
+  const offline = testMode || route === '/mulets' || route === '/';
   useEffect(() => {
     if (offline || uid) return;
     ensureSignedIn()
@@ -54,10 +55,12 @@ export function App() {
 
   if (testMode) return <TestMode />;
   if (route === '/mulets') return <MulesPuzzle />;
+  if (route === '/') return <Hub />;
   if (error) return <Centered><p className="error">{error}</p></Centered>;
   if (!uid) return <Centered>Ouverture de la salle…</Centered>;
 
   const m = route.match(/^\/(r|a)\/([A-Za-z]+)/);
   if (m) return <RoomRoute key={route} code={normalizeCode(m[2])} uid={uid} facilitator={m[1] === 'a'} go={go} />;
-  return <Home uid={uid} go={go} />;
+  if (route === '/carres') return <Home uid={uid} go={go} />;
+  return <Hub />;
 }

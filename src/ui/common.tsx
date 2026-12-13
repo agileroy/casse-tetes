@@ -13,7 +13,7 @@ export function Brand({ subtitle }: { subtitle?: string }) {
         </svg>
       </div>
       <div>
-        <div className="brand-name">Jeu des 5 carrés</div>
+        <div className="brand-name">Casse-têtes</div>
         {subtitle && <div className="small muted">{subtitle}</div>}
       </div>
     </a>

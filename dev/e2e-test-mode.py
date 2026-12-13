@@ -8,6 +8,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:4173/jeu-5-carres/"
+WIDTH = int(sys.argv[2]) if len(sys.argv) > 2 else 1400
 failures = 0
 
 
@@ -24,7 +25,7 @@ def mine(page):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    page = browser.new_page(viewport={"width": 1400, "height": 1000})
+    page = browser.new_page(viewport={"width": WIDTH, "height": 1000 if WIDTH > 800 else 844})
     firebase_calls = []
     page.on("request", lambda r: firebase_calls.append(r.url) if any(h in r.url for h in ("firebase", "googleapis.com/identitytoolkit", "securetoken")) else None)
     errors = []
@@ -32,7 +33,9 @@ with sync_playwright() as pw:
 
     page.goto(BASE + "#/test")
     page.locator(".table-wrap svg").wait_for()
-    check(page.get_by_text("Mode test").first.is_visible(), "bandeau Mode test visible")
+    check(page.locator(".seat-pills").is_visible(), "pastilles des joueurs visibles")
+    layout = page.locator(".table-wrap svg").get_attribute("data-layout")
+    check(layout == ("ring" if WIDTH >= 820 else "band"), f"disposition {layout} pour {WIDTH} px")
     check(page.locator(".piece").count() == 15 and mine(page) == 3, "15 pièces, 3 manipulables pour le Joueur 1")
     check(page.get_by_role("button", name="Joueur 1").get_attribute("aria-pressed") == "true", "vue depuis le Joueur 1")
 
@@ -49,21 +52,24 @@ with sync_playwright() as pw:
       const svg = el.ownerSVGElement, pt = svg.createSVGPoint(); pt.x = x / (3 * a); pt.y = y / (3 * a);
       const p = pt.matrixTransform(svg.getScreenCTM()); return [p.x, p.y];
     }""")
-    gx, gy = page.evaluate("""() => { const svg = document.querySelector('.table-wrap svg'), pt = svg.createSVGPoint(); pt.x = 18; pt.y = 55; const p = pt.matrixTransform(svg.getScreenCTM()); return [p.x, p.y]; }""")
+    gx, gy = page.evaluate("""() => { const svg = document.querySelector('.table-wrap svg'), r = svg.querySelector('rect[data-k="1"]'), pt = svg.createSVGPoint();
+      pt.x = r.x.baseVal.value + r.width.baseVal.value / 2; pt.y = r.y.baseVal.value + r.height.baseVal.value / 2; const p = pt.matrixTransform(svg.getScreenCTM()); return [p.x, p.y]; }""")
     page.mouse.move(cx, cy)
     page.mouse.down()
     page.mouse.move(gx, gy, steps=12)
     page.mouse.up()
     time.sleep(0.3)
     check(mine(page) == 2, "après le don, le Joueur 1 a 2 pièces")
-    check(page.get_by_role("button", name="Joueur 2").inner_text().endswith("4"), "le compteur du Joueur 2 passe à 4")
+    check("4 pièces" in page.get_by_role("button", name="Joueur 2").get_attribute("aria-label"), "le compteur du Joueur 2 passe à 4")
 
     page.keyboard.press("2")
     time.sleep(0.2)
     check(page.get_by_role("button", name="Joueur 2").get_attribute("aria-pressed") == "true", "touche 2 : vue depuis le Joueur 2")
     check(mine(page) == 4, "le Joueur 2 a 4 pièces manipulables")
     check(page.locator(".zone-label", has_text="Joueur 2 (vous)").count() == 1, "la zone du Joueur 2 est en bas")
-    page.screenshot(path="/tmp/test-mode-1.png")
+    page.screenshot(path=f"/tmp/test-mode-1-{WIDTH}.png")
+    box = page.locator(".table-wrap").bounding_box()
+    check(box["y"] + box["height"] <= page.viewport_size["height"], "table visible sans défiler")
 
     # Rien ne trahit un carré juste sans l'option
     check(page.locator(".zone.status-ok").count() == 0, "état des carrés masqué par défaut")

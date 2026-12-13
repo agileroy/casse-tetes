@@ -1,20 +1,23 @@
-import { PointerEvent as RPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PointerEvent as RPointerEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { clampToZone, ZONE_H, ZONE_W } from '../geometry/deal';
 import { PIECES } from '../geometry/pieces';
 import { snapPose } from '../geometry/snap';
 import { normalizeAngle, placedPolygon, Pose, rotatePoint } from '../geometry/transform';
 import type { Pieces, PieceState } from '../geometry/types';
-import { freeSpot, posOf, seatAt, VIEW_H, VIEW_W, zoneContains, ZONES } from '../game/layout';
+import { BAND_BREAKPOINT, freeSpot, fromZone, LayoutName, LAYOUTS, posOf, seatAt, toZone, zoneContains, zoneRect } from '../game/layout';
 
 export interface TableProps {
   pieces: Pieces;
-  /** Place affichée en bas, en grand (la sienne pour un joueur). */
+  /** Place affichée « chez soi » (la sienne pour un joueur). */
   perspective: number;
   names: string[];
   absent?: boolean[];
   /** Le joueur assis à la place perspective peut manipuler ses pièces. */
   interactive: boolean;
+  /** Vue animateur : anneau à cinq zones égales, sans commandes. */
   compact?: boolean;
+  /** Impose une disposition (sinon : bande sous 820 px de large, anneau au-dessus). */
+  layout?: LayoutName;
   /** Contour vert des zones justes (animateur, option). */
   statusOk?: boolean[];
   onMove?: (id: string, fields: Partial<PieceState>) => void;
@@ -30,7 +33,6 @@ interface Drag {
   pose: Pose;
   offX: number;
   offY: number;
-  /** Rotation : angle de départ du pointeur autour du centre. */
   angle0: number;
   rot0: number;
   pointers: Map<number, { x: number; y: number }>;
@@ -39,7 +41,27 @@ interface Drag {
 const THROTTLE_MS = 100;
 const angleOf = (dx: number, dy: number) => (Math.atan2(dy, dx) * 180) / Math.PI;
 
-export function Table({ pieces, perspective, names, absent, interactive, compact, statusOk, onMove, onGive }: TableProps) {
+/** Disposition selon la largeur réellement disponible. */
+function useAutoLayout(ref: React.RefObject<HTMLDivElement>, forced?: LayoutName): LayoutName {
+  const [name, setName] = useState<LayoutName>(forced ?? (window.innerWidth < BAND_BREAKPOINT ? 'band' : 'ring'));
+  useLayoutEffect(() => {
+    if (forced) return setName(forced);
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setName(el.clientWidth < BAND_BREAKPOINT ? 'band' : 'ring');
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref, forced]);
+  return name;
+}
+
+export function Table({ pieces, perspective, names, absent, interactive, compact, layout: forced, statusOk, onMove, onGive }: TableProps) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const layoutName = useAutoLayout(wrapRef, compact ? 'ring-equal' : forced);
+  const L = LAYOUTS[layoutName];
+  const mine = L.zones[0];
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<Drag | null>(null);
   const [, force] = useState(0);
@@ -47,19 +69,25 @@ export function Table({ pieces, perspective, names, absent, interactive, compact
   const [overrides, setOverrides] = useState<Record<string, Override>>({});
   const [selected, setSelected] = useState<string | null>(null);
   const [target, setTarget] = useState<number | null>(null);
+  const [help, setHelp] = useState(false);
   const lastSent = useRef<{ t: number; timer: number | null }>({ t: 0, timer: null });
 
   const mySeat = perspective;
   /** Valeur locale affichée en attendant le serveur ; oubliée au bout de 3 s si le serveur l'a refusée. */
   const setOv = (id: string, ov: Override) => {
     setOverrides((o) => ({ ...o, [id]: { ...o[id], ...ov } }));
-    window.setTimeout(() => setOverrides((o) => {
-      if (!o[id]) return o;
-      const n = { ...o };
-      delete n[id];
-      return n;
-    }), 3000);
+    window.setTimeout(
+      () =>
+        setOverrides((o) => {
+          if (!o[id]) return o;
+          const n = { ...o };
+          delete n[id];
+          return n;
+        }),
+      3000,
+    );
   };
+
   const view = useMemo(() => {
     const out: Pieces = {};
     for (const [id, p] of Object.entries(pieces)) out[id] = { ...p, ...overrides[id] };
@@ -71,7 +99,6 @@ export function Table({ pieces, perspective, names, absent, interactive, compact
 
   const maxZ = Math.max(0, ...Object.values(pieces).map((p) => p.z || 0));
 
-  // Une pièce sélectionnée qui n'est plus à soi est désélectionnée
   useEffect(() => {
     if (selected && pieces[selected]?.owner !== mySeat) setSelected(null);
   }, [pieces, selected, mySeat]);
@@ -105,8 +132,10 @@ export function Table({ pieces, perspective, names, absent, interactive, compact
     const p = m ? pt.matrixTransform(m.inverse()) : pt;
     return { x: p.x, y: p.y };
   };
-  const myZone = ZONES[0];
-  const toMine = (p: { x: number; y: number }) => ({ x: p.x - myZone.x, y: p.y - myZone.y });
+  const zoneUnder = (x: number, y: number): number | null => {
+    for (let k = 1; k < 5; k++) if (zoneContains(L.zones[k], x, y)) return k;
+    return null;
+  };
 
   const send = (id: string, pose: Pose, now = false) => {
     if (!onMove) return;
@@ -128,10 +157,10 @@ export function Table({ pieces, perspective, names, absent, interactive, compact
     e.preventDefault();
     e.stopPropagation();
     svgRef.current?.setPointerCapture(e.pointerId);
-    const p = toMine(toSvg(e.clientX, e.clientY));
+    const s = toSvg(e.clientX, e.clientY);
+    const p = toZone(mine, s.x, s.y);
     const d = dragRef.current;
     if (d && d.id === id && d.mode === 'move' && !d.pointers.has(e.pointerId)) {
-      // Deuxième doigt sur la même pièce : rotation à deux doigts
       d.pointers.set(e.pointerId, p);
       const [a, b] = [...d.pointers.values()];
       d.mode = 'twist';
@@ -161,13 +190,12 @@ export function Table({ pieces, perspective, names, absent, interactive, compact
   function move(e: RPointerEvent) {
     const d = dragRef.current;
     if (!d || !d.pointers.has(e.pointerId)) return;
-    const svgPt = toSvg(e.clientX, e.clientY);
-    const p = toMine(svgPt);
+    const s = toSvg(e.clientX, e.clientY);
+    const p = toZone(mine, s.x, s.y);
     d.pointers.set(e.pointerId, p);
     if (d.mode === 'move') {
       d.pose = { ...d.pose, x: p.x + d.offX, y: p.y + d.offY };
-      let t: number | null = null;
-      for (let k = 1; k < 5; k++) if (zoneContains(ZONES[k], svgPt.x, svgPt.y)) t = k;
+      const t = zoneUnder(s.x, s.y);
       if (t !== target) setTarget(t);
     } else if (d.mode === 'rotate') {
       let rot = d.rot0 + angleOf(p.x - d.pose.x, p.y - d.pose.y) - d.angle0;
@@ -186,7 +214,6 @@ export function Table({ pieces, perspective, names, absent, interactive, compact
     if (!d || !d.pointers.has(e.pointerId)) return;
     d.pointers.delete(e.pointerId);
     if (d.mode === 'twist') {
-      // Il reste un doigt : on reprend le déplacement
       const [rest] = [...d.pointers.values()];
       d.mode = 'move';
       d.offX = d.pose.x - rest.x;
@@ -195,9 +222,9 @@ export function Table({ pieces, perspective, names, absent, interactive, compact
     }
     dragRef.current = null;
     setTarget(null);
-    const svgPt = toSvg(e.clientX, e.clientY);
-    let giveTo: number | null = null;
-    if (d.mode === 'move') for (let k = 1; k < 5; k++) if (zoneContains(ZONES[k], svgPt.x, svgPt.y)) giveTo = seatAt(perspective, k);
+    const s = toSvg(e.clientX, e.clientY);
+    const k = d.mode === 'move' ? zoneUnder(s.x, s.y) : null;
+    const giveTo = k === null ? null : seatAt(perspective, k);
 
     if (giveTo !== null && onGive) {
       const spot = freeSpot(pieces, giveTo, d.id);
@@ -208,9 +235,9 @@ export function Table({ pieces, perspective, names, absent, interactive, compact
       setSelected(null);
       return;
     }
-    const centerInside = zoneContains({ x: 0, y: 0, s: 1 }, d.pose.x, d.pose.y);
+    const inside = d.pose.x >= 0 && d.pose.x <= ZONE_W && d.pose.y >= 0 && d.pose.y <= ZONE_H;
     let final: Pose;
-    if (d.mode === 'move' && !centerInside) {
+    if (d.mode === 'move' && !inside) {
       final = { x: d.start.x, y: d.start.y, rot: d.pose.rot, flip: d.pose.flip }; // lâchée hors de toute zone : retour
     } else {
       const neighbors = Object.entries(pieces)
@@ -254,62 +281,81 @@ export function Table({ pieces, perspective, names, absent, interactive, compact
 
   const ordered = Object.entries(view).sort((a, b) => (a[1].z || 0) - (b[1].z || 0));
   const dragging = dragRef.current;
+  const { view: vb } = L;
 
   return (
-    <div className="stack" style={{ gap: 10 }}>
-      <div className={`table-wrap${compact ? ' compact' : ''}`}>
+    <div className="stack" style={{ gap: 8 }}>
+      <div ref={wrapRef} className={`table-wrap layout-${layoutName}${compact ? ' compact' : ''}`}>
         <svg
           ref={svgRef}
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
           role="img"
           aria-label="Table de jeu de l’équipe"
+          data-layout={layoutName}
           onPointerMove={move}
           onPointerUp={release}
           onPointerCancel={release}
           onPointerDown={() => canAct && setSelected(null)}
           onContextMenu={(e) => e.preventDefault()}
         >
-          {ZONES.map((z, k) => {
+          <defs>
+            <filter id="paper-shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0.35" dy="0.55" stdDeviation="0.3" floodColor="#3b2e1e" floodOpacity="0.35" />
+            </filter>
+          </defs>
+          {L.table && <ellipse className="table-top" cx={L.table.cx} cy={L.table.cy} rx={L.table.rx} ry={L.table.ry} />}
+          {L.hole && (
+            <g>
+              <ellipse className="table-hole" cx={L.hole.cx} cy={L.hole.cy} rx={L.hole.rx} ry={L.hole.ry} />
+              <text className="hole-label" x={L.hole.cx} y={L.hole.cy + 1} textAnchor="middle">
+                rien au centre
+              </text>
+            </g>
+          )}
+          {L.zones.map((z, k) => {
             const seat = seatAt(perspective, k);
+            const r = zoneRect(z);
             const cls = ['zone', k === 0 && interactive ? 'mine' : '', target === k ? 'target' : '', statusOk?.[seat] ? 'status-ok' : '']
               .filter(Boolean)
               .join(' ');
             const label = `${names[seat] ?? `Place ${seat + 1}`}${k === 0 && interactive ? ' (vous)' : ''}${absent?.[seat] ? ' · absent' : ''}`;
             return (
               <g key={k}>
-                <rect className={cls} x={z.x} y={z.y} width={ZONE_W * z.s} height={ZONE_H * z.s} rx={1.5 * z.s} />
-                <text className={`zone-label${compact ? ' small' : ''}`} x={z.x + 0.8} y={z.y - 0.9}>
+                <rect className={cls} data-k={k} data-seat={seat} x={r.x} y={r.y} width={r.w} height={r.h} rx={1.4} />
+                <text className="zone-label" x={r.x + 0.6} y={r.y - 0.9} style={{ fontSize: L.label }}>
                   {label}
                 </text>
               </g>
             );
           })}
           {ordered.map(([id, p]) => {
-            const isMineDrag = dragging?.id === id;
-            const k = isMineDrag ? 0 : posOf(perspective, p.owner);
-            const z = ZONES[k];
-            const mine = canAct && p.owner === mySeat;
+            const z = dragging?.id === id ? mine : L.zones[posOf(perspective, p.owner)];
+            const isMine = canAct && p.owner === mySeat;
             const pts = placedPolygon(id, p)
-              .map(([x, y]) => `${(x * z.s + z.x).toFixed(3)},${(y * z.s + z.y).toFixed(3)}`)
+              .map(([x, y]) => {
+                const q = fromZone(z, x, y);
+                return `${q.x.toFixed(3)},${q.y.toFixed(3)}`;
+              })
               .join(' ');
             return (
               <polygon
                 key={id}
-                className={`piece ${p.shade}${mine ? ' mine' : ''}${selected === id && mine ? ' selected' : ''}`}
+                className={`piece ${p.shade}${isMine ? ' mine' : ''}${selected === id && isMine ? ' selected' : ''}`}
                 points={pts}
-                onPointerDown={mine ? (e) => grab(e, id, 'move') : undefined}
+                filter="url(#paper-shadow)"
+                onPointerDown={isMine ? (e) => grab(e, id, 'move') : undefined}
               />
             );
           })}
           {selected && canAct && view[selected]?.owner === mySeat && (!dragging || dragging.mode !== 'move') && (() => {
             const p = view[selected];
             const [hx, hy] = rotatePoint([0, -(PIECES[selected].radius + 2.2)], p.rot);
-            const cx = myZone.x + p.x;
-            const cy = myZone.y + p.y;
+            const c = fromZone(mine, p.x, p.y);
+            const h = fromZone(mine, p.x + hx, p.y + hy);
             return (
               <g>
-                <line className="handle-line" x1={cx} y1={cy} x2={cx + hx} y2={cy + hy} />
-                <circle className="handle" cx={cx + hx} cy={cy + hy} r={1.3} onPointerDown={(e) => grab(e, selected, 'rotate')}>
+                <line className="handle-line" x1={c.x} y1={c.y} x2={h.x} y2={h.y} />
+                <circle className="handle" cx={h.x} cy={h.y} r={1.3 * Math.max(1, mine.s * 0.8)} onPointerDown={(e) => grab(e, selected, 'rotate')}>
                   <title>Faire pivoter</title>
                 </circle>
               </g>
@@ -318,24 +364,29 @@ export function Table({ pieces, perspective, names, absent, interactive, compact
         </svg>
       </div>
       {interactive && onMove && !compact && (
-        <div className="toolbar small">
-          <button className="btn soft small" type="button" disabled={!selected} onClick={() => transformSelected((p) => ({ ...p, rot: normalizeAngle(p.rot - 45) }))}>
-            ↺ 45°
-          </button>
-          <button className="btn soft small" type="button" disabled={!selected} onClick={() => transformSelected((p) => ({ ...p, rot: normalizeAngle(p.rot + 45) }))}>
-            ↻ 45°
-          </button>
-          <button className="btn soft small" type="button" disabled={!selected} onClick={() => transformSelected((p) => ({ ...p, flip: !p.flip }))}>
-            Retourner
-          </button>
-          <span className="muted">
-            Glisse une pièce pour la déplacer, la poignée blanche pour la faire pivoter (<span className="kbd">Q</span> <span className="kbd">E</span> par
-            45°, <span className="kbd">F</span> pour retourner). Pour donner une pièce, lâche-la sur la zone d’un coéquipier.
-          </span>
-        </div>
+        <>
+          <div className="toolbar">
+            <button className="btn soft small" type="button" disabled={!selected} onClick={() => transformSelected((p) => ({ ...p, rot: normalizeAngle(p.rot - 45) }))}>
+              ↺ 45°
+            </button>
+            <button className="btn soft small" type="button" disabled={!selected} onClick={() => transformSelected((p) => ({ ...p, rot: normalizeAngle(p.rot + 45) }))}>
+              ↻ 45°
+            </button>
+            <button className="btn soft small" type="button" disabled={!selected} onClick={() => transformSelected((p) => ({ ...p, flip: !p.flip }))}>
+              Retourner
+            </button>
+            <button className="btn soft small help-btn" type="button" aria-expanded={help} aria-label="Aide" onClick={() => setHelp((h) => !h)}>
+              ?
+            </button>
+          </div>
+          {help && (
+            <p className="small muted help-text">
+              Glisse une pièce pour la déplacer, la poignée blanche pour la faire pivoter (<span className="kbd">Q</span> <span className="kbd">E</span> par 45°,{' '}
+              <span className="kbd">F</span> pour retourner, deux doigts sur tablette). Pour donner une pièce, lâche-la sur la zone d’un coéquipier.
+            </p>
+          )}
+        </>
       )}
     </div>
   );
 }
-
-export const ZONE_SIZE = { w: ZONE_W, h: ZONE_H };
