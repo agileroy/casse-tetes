@@ -8,7 +8,7 @@ Le puzzle coopératif d'Alex Bavelas, en ligne : 5 joueurs, 15 pièces, aucun mo
 
 Jouer : **https://agileroy.github.io/casse-tetes/** 
 
-L'écran de jeu s'adapte à la largeur : sur téléphone et tablette, les quatre coéquipiers en vignettes en haut et sa zone en grand ; sur ordinateur, une table ovale avec un trou au centre (« rien au centre »).
+L'écran de jeu s'adapte à la largeur : sur téléphone et tablette, les quatre coéquipiers en vignettes en haut et sa zone en grand ; sur ordinateur, une table ovale avec sa zone en bas et les coéquipiers autour. Les règles sont rappelées au-dessus de la table.
 
 ## Animer une session
 
