@@ -51,7 +51,7 @@ function NameForm({ room, uid }: { room: Room; uid: string }) {
         /* navigation privée */
       }
     } catch {
-      setError('Connexion impossible. Réessaie dans un instant.');
+      setError('Connexion impossible : vérifie ton réseau (le VPN de l’entreprise peut le bloquer), puis réessaie.');
       setBusy(false);
     }
   }

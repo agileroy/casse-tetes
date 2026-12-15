@@ -50,7 +50,7 @@ export function App() {
     if (offline || uid) return;
     ensureSignedIn()
       .then((u) => setUid(u.uid))
-      .catch(() => setError('Impossible de se connecter au serveur du jeu. Vérifie ta connexion puis recharge la page.'));
+      .catch(() => setError('Service temps réel injoignable : vérifie ton réseau (le VPN de l’entreprise peut le bloquer) ou ouvre le jeu depuis ton téléphone, puis recharge la page.'));
   }, [offline, uid]);
 
   if (testMode) return <TestMode />;

@@ -17,7 +17,7 @@ export function Home({ uid, go }: { uid: string; go: (hash: string) => void }) {
       if (!(await roomExists(c))) setError('Cette salle n’existe pas. Vérifie le code.');
       else go(`/r/${c}`);
     } catch {
-      setError('Connexion impossible. Réessaie dans un instant.');
+      setError('Connexion impossible : vérifie ton réseau (le VPN de l’entreprise peut le bloquer), puis réessaie.');
     } finally {
       setBusy(false);
     }
