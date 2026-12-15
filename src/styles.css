@@ -220,3 +220,13 @@ table.data td.num, table.data th.num { text-align: right; font-family: var(--mon
 .rules-strip li.ok { border-style: solid; border-color: var(--green); color: var(--green); background: var(--green-soft); }
 .rules-strip svg { flex: none; }
 @media (max-width: 480px) { .rules-strip li { font-size: 12px; padding: 2px 9px; } }
+
+/* Lien vers la boîte à outils, en haut de l'accueil */
+.home-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.toolbox-link {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding: 6px 10px; border: 1px solid transparent; border-radius: 999px;
+  color: inherit; font-size: 14px; font-weight: 600; text-decoration: none; opacity: .8;
+}
+.toolbox-link:hover, .toolbox-link:focus-visible { opacity: 1; border-color: currentColor; }
+@media (max-width: 560px) { .toolbox-link span { display: none; } .toolbox-link { padding: 8px; } }
