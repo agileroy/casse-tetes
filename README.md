@@ -10,6 +10,10 @@ Jouer : **https://agileroy.github.io/casse-tetes/**
 
 L'écran de jeu s'adapte à la largeur : sur téléphone et tablette, les quatre coéquipiers en vignettes en haut et sa zone en grand ; sur ordinateur, une table ovale avec sa zone en bas et les coéquipiers autour. Les règles sont rappelées au-dessus de la table.
 
+## Tuto vidéo
+
+Un tuto vidéo de 1 min 15, avec sous-titres, est intégré à l'accueil (`public/video/`) : le jeu des 5 carrés en mode test, l'animation d'une session, les mulets et le kit papier.
+
 ## Animer une session
 
 1. Ouvre le jeu et clique sur « Créer une salle » : tu arrives sur la table animateur.

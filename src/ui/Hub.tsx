@@ -53,12 +53,20 @@ export function Hub() {
           <span>Boîte à outils</span>
         </a>
       </div>
-      <section className="hero stack">
-        <h1>Casse-têtes, seul ou en équipe</h1>
-        <p>
-          Deux casse-têtes pour faire réfléchir : l’un se joue à cinq, sans un mot, l’autre se résout seul. Rien à installer, ils tournent dans le
-          navigateur.
-        </p>
+      <section className="hero hub-hero">
+        <div className="stack">
+          <h1>Casse-têtes, seul ou en équipe</h1>
+          <p>
+            Deux casse-têtes pour faire réfléchir : l’un se joue à cinq, sans un mot, l’autre se résout seul. Rien à installer, ils tournent dans le
+            navigateur.
+          </p>
+        </div>
+        <figure className="hero-video">
+          <video controls playsInline preload="metadata" poster="video/tuto.jpg" aria-label="Tuto vidéo des Casse-têtes">
+            <source src="video/tuto.mp4" type="video/mp4" />
+            <track kind="captions" src="video/tuto.vtt" srcLang="fr" label="Français" default />
+          </video>
+        </figure>
       </section>
       <div className="games">
         <a className="game-card" href="#/carres">
