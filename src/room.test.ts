@@ -17,7 +17,11 @@ vi.mock('./firebase', () => ({ db: {}, serverNow: () => fake.state.now }));
 vi.mock('firebase/database', () => ({
   ref: (_db: unknown, path: string) => ({ path }),
   get: async (r: { path: string }) => ({ exists: () => fake.read(r.path) !== undefined, val: () => fake.read(r.path) }),
-  set: async (r: { path: string }, v: unknown) => fake.write(r.path, v),
+  // Comme les règles de la base : on ne remplace pas l'animateur d'une salle qui existe déjà.
+  set: async (r: { path: string }, v: unknown) => {
+    if (r.path.endsWith('/facilitator') && fake.read(r.path) !== undefined) throw new Error('PERMISSION_DENIED');
+    fake.write(r.path, v);
+  },
   update: async (r: { path: string }, v: Record<string, unknown>) => { for (const [k, x] of Object.entries(v)) fake.write(`${r.path}/${k}`, x); },
   push: async (r: { path: string }, v: unknown) => fake.write(`${r.path}/e${fake.state.pushed++}`, v),
   runTransaction: async (r: { path: string }, fn: (cur: any) => any) => {
@@ -140,5 +144,46 @@ describe('partie', () => {
     expect(room().status).toBe('lobby');
     expect(fake.read('fsBoards/ABCD')).toBeUndefined();
     expect(Object.keys(room().teams.t0.seats)).toHaveLength(5);
+  });
+});
+
+describe('création de salle et petites écritures', () => {
+  test("un code déjà pris est retiré au sort à nouveau ; la salle s'ouvre en salle d'attente", async () => {
+    const seq = [0, 0, 0, 0, 0.99, 0.99, 0.99, 0.99]; // tire AAAA (déjà prise), puis ZZZZ
+    fake.state.tree.fsRooms.AAAA = { facilitator: 'autre' };
+    const spy = vi.spyOn(Math, 'random').mockImplementation(() => seq.shift() ?? 0.5);
+    const code = await R.createRoom('anim2');
+    spy.mockRestore();
+    expect(code).toBe('ZZZZ');
+    expect(fake.read('fsRooms/AAAA/facilitator')).toBe('autre');
+    expect(fake.read('fsRooms/ZZZZ')).toEqual({ facilitator: 'anim2', createdAt: 1_000_000, status: 'lobby' });
+    expect(await R.roomExists('ZZZZ')).toBe(true);
+    expect(await R.roomExists('QQQQ')).toBe(false);
+  });
+
+  test('après dix codes déjà pris, un message clair', async () => {
+    fake.state.tree.fsRooms.AAAA = { facilitator: 'autre' };
+    const spy = vi.spyOn(Math, 'random').mockReturnValue(0);
+    await expect(R.createRoom('anim2')).rejects.toThrow(/Impossible de créer une salle/);
+    spy.mockRestore();
+  });
+
+  test("déplacer une pièce n'écrit que ses champs ; un événement est journalisé sans champ vide", async () => {
+    fake.state.tree.fsBoards = { ABCD: { t0: { pieces: { p1: { owner: 2, x: 0, y: 0, z: 1, rot: 0, flip: false } } } } };
+    await R.movePiece('ABCD', 't0', 'p1', { x: 4, y: 5, rot: 90 });
+    expect(fake.read('fsBoards/ABCD/t0/pieces/p1')).toEqual({ owner: 2, x: 4, y: 5, z: 1, rot: 90, flip: false });
+    await R.logEvent(room(), 't0', { t: 500, type: 'valid', seat: 2, to: undefined, piece: undefined } as any);
+    expect(Object.values<any>(fake.read('fsBoards/ABCD/t0/events'))).toEqual([{ t: 500, type: 'valid', seat: 2 }]);
+  });
+
+  test("un observateur ne suit qu'une seule équipe à la fois, et peut n'en suivre aucune", async () => {
+    for (let i = 0; i < 12; i++) await R.joinRoom('ABCD', `u${i}`, `P${i}`);
+    await R.formTeamsNow(room());
+    const [obs] = Object.keys(room().teams.t0.observers);
+    await R.setObserverTeam(room(), obs, 't1');
+    expect(Object.keys(room().teams.t1.observers)).toContain(obs);
+    expect(Object.keys(room().teams.t0.observers)).not.toContain(obs);
+    await R.setObserverTeam(room(), obs, null);
+    expect(Object.values(room().teams).some((t) => obs in t.observers)).toBe(false);
   });
 });
