@@ -4,6 +4,9 @@ import { dealPieces } from './geometry/deal';
 import type { Pieces, PieceState } from './geometry/types';
 import { Clock, elapsed, formTeams, GameEvent } from './game/metrics';
 import { db, serverNow } from './firebase';
+import { expiredRooms } from './expiry';
+
+export { ROOM_TTL_MS, expiredRooms } from './expiry';
 
 /**
  * Données dans le projet Firebase partagé limit-wip-vleroy :
@@ -163,9 +166,59 @@ export async function createRoom(uid: string): Promise<string> {
       continue; // code déjà pris
     }
     await update(ref(db, roomPath(code)), { createdAt: serverNow(), status: 'lobby' });
+    rememberMyRoom(code);
     return code;
   }
   throw new Error('Impossible de créer une salle, réessaie.');
+}
+
+// ---------- Ménage des salles expirées ----------
+
+const MY_ROOMS_KEY = 'fs-my-rooms';
+
+/** Codes des salles créées sur cet appareil (la base ne laisse pas lister les salles). */
+export function myRooms(): string[] {
+  try {
+    const list = JSON.parse(globalThis.localStorage?.getItem(MY_ROOMS_KEY) ?? '[]');
+    return Array.isArray(list) ? list.filter((c): c is string => typeof c === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveMyRooms(codes: string[]) {
+  try {
+    globalThis.localStorage?.setItem(MY_ROOMS_KEY, JSON.stringify(codes));
+  } catch {
+    /* stockage plein ou interdit : pas de ménage automatique, sans autre effet */
+  }
+}
+
+function rememberMyRoom(code: string) {
+  const codes = myRooms();
+  if (!codes.includes(code)) saveMyRooms([...codes, code]);
+}
+
+/**
+ * Efface les salles de cet appareil créées il y a plus de 30 jours, avec leurs tables
+ * (fsRooms et fsBoards ensemble). Sans effet en cas d'erreur.
+ */
+export async function sweepMyExpiredRooms(): Promise<void> {
+  const codes = myRooms();
+  if (!codes.length) return;
+  try {
+    const entries = await Promise.all(codes.map(async (code) => {
+      const exists = (await get(ref(db, `${roomPath(code)}/facilitator`))).exists();
+      const at = (await get(ref(db, `${roomPath(code)}/createdAt`))).val();
+      return [code, exists ? (typeof at === 'number' ? at : 0) : null] as const;
+    }));
+    const { drop, forget } = expiredRooms(Object.fromEntries(entries), serverNow());
+    await Promise.all(drop.map((code) =>
+      update(ref(db), { [roomPath(code)]: null, [`fsBoards/${code}`]: null }).catch(() => undefined)));
+    if (forget.length) saveMyRooms(myRooms().filter((c) => !forget.includes(c)));
+  } catch {
+    /* hors ligne ou refusé : on réessaiera à la prochaine visite */
+  }
 }
 
 export async function roomExists(code: string): Promise<boolean> {
