@@ -79,7 +79,11 @@ python3 dev/e2e-mulets.py   # avec npm run dev:fake
 
 ## Firebase partagé
 
-Le projet Firebase `limit-wip-vleroy` est partagé avec [Rush en cuisine](https://github.com/agileroy/wip-limit-game) et [Une chose à la fois](https://github.com/agileroy/context-switching-game). Ce jeu n'écrit que sous `fsRooms` (salles) et `fsBoards` (tables). Ses règles de sécurité sont dans les sections du même nom de `wip-limit-game/database.rules.json`, testées et publiées par le workflow de ce dépôt.
+Le projet Firebase `limit-wip-vleroy` est partagé avec [Rush en cuisine](https://github.com/agileroy/wip-limit-game) et [Une chose à la fois](https://github.com/agileroy/context-switching-game). Ce jeu n'écrit que sous `fsRooms` (salles) et `fsBoards` (tables). Ses règles de sécurité sont dans les sections du même nom de `wip-limit-game/database.rules.json`, testées et publiées par le workflow de ce dépôt-là (wip-limit-game) : toute évolution des données de ce jeu doit y être reportée.
+
+Une salle et ses tables peuvent être effacées par l'animateur, et par n'importe qui 30 jours après la création. Le navigateur de l'animateur garde la liste des salles qu'il a créées (`fs-my-rooms`) et efface celles de plus de 30 jours, avec leurs tables, à sa prochaine visite de l'accueil (`src/expiry.ts`, `sweepMyExpiredRooms` dans `src/room.ts`).
+
+Chaque pull request lance les tests et le build, sans rien publier.
 
 Quota de l'offre gratuite, pour les trois jeux réunis : 100 connexions simultanées et 10 Go téléchargés par mois. Une partie de 5 équipes pendant 30 minutes consomme environ 20 Mo.
 

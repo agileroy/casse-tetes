@@ -1,11 +1,16 @@
-import { FormEvent, useState } from 'react';
-import { createRoom, normalizeCode, roomExists } from '../room';
+import { FormEvent, useEffect, useState } from 'react';
+import { createRoom, normalizeCode, roomExists, sweepMyExpiredRooms } from '../room';
 import { Brand, KIT_URL, RulesCard } from './common';
 
 export function Home({ uid, go }: { uid: string; go: (hash: string) => void }) {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  // Ménage discret des salles de cet appareil créées il y a plus de 30 jours.
+  useEffect(() => {
+    void sweepMyExpiredRooms();
+  }, [uid]);
 
   async function join(e: FormEvent) {
     e.preventDefault();
