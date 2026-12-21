@@ -48,10 +48,16 @@ export function Hub() {
     <main className="page">
       <div className="home-top">
         <Brand subtitle="Seul ou en équipe" />
-        <a className="toolbox-link" href="https://agileroy.github.io/outils/" title="Tous les outils de la boîte à outils">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
-          <span>Boîte à outils</span>
-        </a>
+        <div className="home-links">
+          <a className="toolbox-link" href="https://agileroy.github.io/outils/" title="Tous les outils de la boîte à outils">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>
+            <span>Boîte à outils</span>
+          </a>
+          <a className="toolbox-link feedback-link" href="https://www.linkedin.com/in/leroy-vincent/" target="_blank" rel="noopener" title="Signaler un bug ou partager une idée : écrivez-moi sur LinkedIn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12z" /><path d="M9 10.5h6M9 13.5h4" /></svg>
+            <span>Un bug, une idée ?</span>
+          </a>
+        </div>
       </div>
       <section className="hero hub-hero">
         <div className="stack">
