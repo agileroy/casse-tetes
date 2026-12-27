@@ -20,6 +20,8 @@ interface Drag {
   dx: number;
   dy: number;
   moved: boolean;
+  /** Rotation : écart entre l'angle de la carte et celui du pointeur autour de son centre, au moment de la prise. */
+  rotOffset: number;
 }
 
 const angleOf = (dx: number, dy: number) => (Math.atan2(dy, dx) * 180) / Math.PI;
@@ -42,6 +44,25 @@ export function MulesPuzzle() {
   const solved = solvedAt !== null;
   /** Pas de fête quand on a demandé la solution. */
   const celebrating = useCelebration(solved && !showedSolution);
+
+  /** Pixels à l'écran par unité du plateau : la poignée de rotation garde une taille utilisable au doigt. */
+  const [ppu, setPpu] = useState(4);
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const measure = () => svg.clientWidth && setPpu(svg.clientWidth / AREA.w);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, []);
+  const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
+  /** Rayon de la poignée : 13 px à l'écran (17 px au doigt), zone de prise de 26 px (30 px au doigt). */
+  const handleR = Math.max(3.2, (coarse ? 17 : 13) / ppu);
+  const handleHit = Math.max(handleR, (coarse ? 30 : 26) / ppu);
+  const handleGap = 7 / ppu;
+  /** Pendant une rotation à la main, la poignée suit le doigt autour de la carte. */
+  const [handleAngle, setHandleAngle] = useState<number | null>(null);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 500);
@@ -84,7 +105,10 @@ export function MulesPuzzle() {
     e.stopPropagation();
     svgRef.current?.setPointerCapture(e.pointerId);
     const p = toSvg(e);
-    drag.current = { id, pointerId: e.pointerId, mode, dx: state[id].x - p.x, dy: state[id].y - p.y, moved: false };
+    const c = state[id];
+    const a = angleOf(p.x - c.x, p.y - c.y);
+    drag.current = { id, pointerId: e.pointerId, mode, dx: c.x - p.x, dy: c.y - p.y, moved: false, rotOffset: c.rot - a };
+    if (mode === 'rotate') setHandleAngle(a);
     setSelected(id);
     bringToFront(id);
   }
@@ -97,8 +121,10 @@ export function MulesPuzzle() {
       d.moved = true;
       setState((s) => {
         const c = s[d.id];
-        // La poignée est au-dessus de la carte : l'angle du pointeur autour du centre, plus un quart de tour
-        let rot = angleOf(p.x - c.x, p.y - c.y) + 90;
+        // La carte suit l'angle du pointeur autour de son centre, depuis l'endroit où on a pris la poignée
+        const a = angleOf(p.x - c.x, p.y - c.y);
+        setHandleAngle(a);
+        let rot = a + d.rotOffset;
         if (e.shiftKey) rot = Math.round(rot / 15) * 15;
         return { ...s, [d.id]: { ...c, rot: norm(rot) } };
       });
@@ -113,6 +139,7 @@ export function MulesPuzzle() {
     const d = drag.current;
     if (!d || d.pointerId !== e.pointerId) return;
     drag.current = null;
+    setHandleAngle(null);
     if (!d.moved) {
       const t = Date.now();
       if (lastTap.current && lastTap.current.id === d.id && t - lastTap.current.t < 400) {
@@ -158,6 +185,69 @@ export function MulesPuzzle() {
     setSelected(null);
   }
 
+  /**
+   * Poignée de rotation de la carte sélectionnée, assez grande pour le doigt : au-dessus de la carte à l'écran,
+   * ou sur le premier côté libre.
+   */
+  const handle = () => {
+    if (!selected || solved) return null;
+    const p = state[selected];
+    const { w, h } = SIZE[selected];
+    const t = (p.rot * Math.PI) / 180;
+    const halfH = (Math.abs(w * Math.sin(t)) + Math.abs(h * Math.cos(t))) / 2;
+    const halfW = (Math.abs(w * Math.cos(t)) + Math.abs(h * Math.sin(t))) / 2;
+    let angle = handleAngle;
+    let dist: number;
+    if (angle === null) {
+      // Au-dessus, sinon à droite, à gauche ou en dessous : la première place libre, dans le plateau et hors des autres cartes
+      const box = (id: PieceId) => {
+        const q = state[id];
+        const r = (q.rot * Math.PI) / 180;
+        const bw = (Math.abs(SIZE[id].w * Math.cos(r)) + Math.abs(SIZE[id].h * Math.sin(r))) / 2;
+        const bh = (Math.abs(SIZE[id].w * Math.sin(r)) + Math.abs(SIZE[id].h * Math.cos(r))) / 2;
+        return { x0: q.x - bw, x1: q.x + bw, y0: q.y - bh, y1: q.y + bh };
+      };
+      const others = (Object.keys(SIZE) as PieceId[]).filter((id) => id !== selected).map(box);
+      const free = (a: number) => {
+        const d = (a === -90 || a === 90 ? halfH : halfW) + handleGap + handleR;
+        const cx = p.x + Math.cos((a * Math.PI) / 180) * d;
+        const cy = p.y + Math.sin((a * Math.PI) / 180) * d;
+        const R = handleR;
+        if (cx - R < 0 || cx + R > AREA.w || cy - R < 0 || cy + R > AREA.h) return null;
+        if (others.some((b) => cx + R > b.x0 && cx - R < b.x1 && cy + R > b.y0 && cy - R < b.y1)) return null;
+        return d;
+      };
+      angle = -90;
+      dist = halfH + handleGap + handleR;
+      for (const a of [-90, 0, 180, 90]) {
+        const d = free(a);
+        if (d !== null) {
+          angle = a;
+          dist = d;
+          break;
+        }
+      }
+    } else {
+      dist = Math.max(halfW, halfH) + handleGap + handleR;
+    }
+    const u = { x: Math.cos((angle * Math.PI) / 180), y: Math.sin((angle * Math.PI) / 180) };
+    const hx = p.x + u.x * dist;
+    const hy = p.y + u.y * dist;
+    const from = dist - handleGap - handleR;
+    return (
+      <g className="mule-handle-layer">
+        <line className="mule-handle-line" x1={p.x + u.x * from} y1={p.y + u.y * from} x2={hx - u.x * handleR} y2={hy - u.y * handleR} />
+        <g transform={`translate(${hx} ${hy})`}>
+          <circle className="mule-handle" r={handleR} />
+          <path className="mule-handle-icon" transform={`scale(${handleR / 10})`} d="M5.2 -3 A 6 6 0 1 0 6 1.6 M5.2 -3 L 5.6 -7.2 M5.2 -3 L 1 -3.4" />
+          <circle className="mule-handle-hit" data-handle={selected} r={handleHit} onPointerDown={(e) => down(e, selected, 'rotate')}>
+            <title>Faire pivoter à la main</title>
+          </circle>
+        </g>
+      </g>
+    );
+  };
+
   const piece = (id: PieceId) => {
     const p = state[id];
     const { w, h } = SIZE[id];
@@ -171,14 +261,6 @@ export function MulesPuzzle() {
         >
           {id === 'riders' ? <RiderStrip /> : <MuleCard id={id} />}
           {selected === id && <rect className="mule-selected" x={-0.8} y={-0.8} width={w + 1.6} height={h + 1.6} rx={2.6} />}
-          {selected === id && !solved && (
-            <g>
-              <line className="mule-handle-line" x1={w / 2} y1={-0.8} x2={w / 2} y2={-7} />
-              <circle className="mule-handle" data-handle={id} cx={w / 2} cy={-9.5} r={3.2} onPointerDown={(e) => down(e, id, 'rotate')}>
-                <title>Faire pivoter à la main</title>
-              </circle>
-            </g>
-          )}
         </g>
       </g>
     );
@@ -223,6 +305,7 @@ export function MulesPuzzle() {
           >
             {order.map((id) => piece(id))}
             {piece('riders')}
+            {handle()}
           </svg>
         </div>
       </div>
@@ -256,7 +339,7 @@ export function MulesPuzzle() {
             ↻ 90°
           </button>
           <span className="muted">
-            Glisse une carte pour la déplacer. Pour la tourner : fais tourner la poignée ronde au-dessus de la carte sélectionnée (près d’un angle
+            Glisse une carte pour la déplacer. Pour la tourner : fais tourner la poignée ronde à côté de la carte sélectionnée (près d’un angle
             droit, la carte s’aligne), ou ↺ ↻ par quart de tour (touches <span className="kbd">Q</span> <span className="kbd">E</span>), ou
             double-clique dessus.
           </span>
